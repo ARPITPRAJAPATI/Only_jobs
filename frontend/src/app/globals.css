@@ -342,6 +342,37 @@
   border-color: rgba(248, 81, 73, 0.28) !important;
 }
 
+.profile-section-content .badge-catalog-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-section-content .badge-catalog-card .badge-catalog-icon {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  color: #79c0ff !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.profile-section-content .badge-catalog-card.profile-glass-verified .badge-catalog-icon {
+  background: rgba(63, 185, 80, 0.14) !important;
+  border-color: rgba(63, 185, 80, 0.32) !important;
+  color: #56d364 !important;
+}
+
+.profile-section-content .badge-category-label {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 0.25rem 0.55rem;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
 /* Internal surfaces inside cards */
 .profile-section-content .bg-surface {
   background-color: rgba(255, 255, 255, 0.08) !important;
