@@ -1,7 +1,7 @@
 # 📊 ONLY_JOBS — Complete Project Modules Audit & Status Report
 
-Generated at: **November 2026**  
-Project: **OnlyJobs (Campus Placement, Student Portfolio, Alumni Network & Feed Platform)**
+Last Updated: **27 November 2026**  
+Project: **OnlyJobs (Campus Placement, Student Portfolio, Alumni Network, Courses & Campus Feed)**
 
 ---
 
@@ -11,13 +11,34 @@ Project: **OnlyJobs (Campus Placement, Student Portfolio, Alumni Network & Feed 
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **1. Auth & RBAC Identity** | ✅ Complete | ✅ Complete | 🟡 Partial | 🟡 Partial | **80% Done** |
 | **2. Student Portfolio & Academics** | ✅ Complete | ✅ Complete | ✅ Complete | 🟡 Mock Data | **85% Done** |
-| **3. Badges & Gamification** | ✅ Complete | ✅ Complete | ✅ Complete | 🟡 Mock Data | **80% Done** |
+| **3. Badges & Recognition** | ✅ Complete | ✅ Complete | ✅ Complete | 🟡 Mock Data | **80% Done** |
 | **4. Campus Feed & Signals** | ✅ Complete | ✅ Complete | ✅ Complete | 🟡 Mock Data | **75% Done** |
 | **5. Alumni Directory (`/alumni`)** | ✅ Complete | ✅ Complete | ✅ Complete | 🟡 Mock Data | **85% Done** |
 | **6. Jobs & Placement Engine (`/jobs`)** | ✅ Complete | ✅ Complete | ✅ Complete | 🟡 Ready to Connect | **90% Done** |
-| **7. TPO Round Progression Engine** | ✅ Ready in Schema | ⏸️ On Hold | ⏸️ On Hold | ⏸️ On Hold | **20% Done** |
-| **8. AI Job Scraper & Normalizer** | ✅ Buffer Ready | ✅ Endpoints Ready | N/A (Headless) | ⏸️ Script Pending | **50% Done** |
-| **9. Courses & LMS / Coding Sandbox** | ❌ Not in Schema | ❌ Not Built | 🟡 Prototype Only | ❌ Not Connected | **15% Done** |
+| **7. Courses & Learning Pathways (`/courses`)** | ✅ Complete | ✅ Complete | ✅ Complete (UI) | 🟡 Ready to Connect | **85% Done** ⭐ *NEW* |
+| **8. TPO Round Progression Engine** | ✅ Ready in Schema | ⏸️ On Hold | ⏸️ On Hold | ⏸️ On Hold | **20% Done** |
+| **9. AI Job Scraper & Normalizer** | ✅ Buffer Ready | ✅ Endpoints Ready | N/A (Headless) | ⏸️ Script Pending | **50% Done** |
+
+---
+
+## 🚀 Today's Accomplishments Log (27 Nov 2026)
+
+1. **Jobs Module Complete Integration**:
+   - Cleaned up duplicate imports and finalized all 12 controller endpoints.
+   - Built and exported `optionalAuthenticateUser` in `auth.middleware.js` to enable real-time eligibility computation without breaking guest browsing.
+   - Registered all 12 student, TPO, and agent endpoints in `job.routes.js`.
+   - Mounted `router.use("/jobs", jobRoutes)` in `backend/src/routes/api.routes.js`.
+
+2. **Courses & Learning Pathways Module (Phase 1 Catalog & Recommendation Engine Built)**:
+   - **Prisma Schema**: Added `CourseCategory` enum and `Course` model tailored for 100% free, curated YouTube and open roadmaps (no price tags, no paid instructor badges). Generated Prisma client.
+   - **Modular Backend (`backend/src/courses/`)**:
+     - `course.controller.js`:
+       - `getCourses`: Paginated catalog with category filtering (`FRONTEND`, `BACKEND`, `FULLSTACK`, `DEVOPS`, `DSA`, etc.), search and multi-criteria sorting.
+       - `getRecommendedCourses`: **Universal Profile Recommender Engine** with Career Pathways Matrix (`Frontend ➔ Fullstack`, `Backend ➔ Cloud/DevOps`, `DSA ➔ Software Engineering`, `AI/ML ➔ Production Systems`, plus Cold-Start branch fallback for freshers).
+       - `getCourseBySlug`: High-performance indexed lookup for dynamic slug-based URLs.
+       - `createCourse`: Admin/Teacher roadmap publishing endpoint.
+     - `course.route.js`: Configured routes with route guards and public accessibility.
+     - `api.routes.js`: Cleanly mounted `router.use("/courses", courseRoutes)` before centralized auth.
 
 ---
 
@@ -70,7 +91,7 @@ Student public profiles, semester-wise marks, verified projects, and certificati
 #### ⏳ Kya Kaam Pending Hai:
 - [ ] **Frontend API Integration**: Replace mock states in `profile/page.tsx` with real calls to `/api/profiles` and `/api/academics`.
 - [ ] **Staff Academic Verification**: Teacher/HOD approval endpoint (`isVerified: true`, `verifiedAt`) for semester marksheets.
-- [ ] **Media Uploads**: Cloudinary/S3 integration for uploading profile avatars and certificate PDFs (currently string URLs).
+- [ ] **Media Uploads**: Cloudinary/S3 integration for uploading profile avatars and certificate PDFs.
 
 ---
 
@@ -165,7 +186,32 @@ The core recruitment hub: On-Campus TPO Placement Drives & Curated Off-Campus op
 
 ---
 
-### 7. 🏢 TPO Drive Management & Round Progression *(Currently On Hold)*
+### 7. 📚 Courses & Learning Pathways (`/courses`) ⭐ *(NEW)*
+Free curated YouTube and open roadmaps organized by domain with profile-based recommendations.
+
+* **Models in Prisma**: `Course`, `CourseCategory` (`FRONTEND`, `BACKEND`, `FULLSTACK`, `DEVOPS`, `DSA`, `AIML`, `SYSTEMS`, `SECURITY`, `MOBILE`).
+* **Routes & Endpoints**:
+  - `GET /api/courses` — Paginated catalog with category tabs, search, and sort (rating, popular, lab hours)
+  - `GET /api/courses/recommended` — Universal Career Pathway Recommender Engine with match scores and dynamic justifications
+  - `GET /api/courses/:slug` — Single course details by clean URL slug
+  - `POST /api/courses` — Admin/Teacher roadmap publishing
+
+#### ✅ Kya Kaam Ho Gaya Hai:
+- [x] Clean `Course` model without commercial price tags or instructor labels.
+- [x] Universal Profile Recommender Engine covering Depth (skill expansion), Breadth (career progression), and Cold-Start (branch guidance).
+- [x] Dedicated modular architecture in `backend/src/courses/`.
+- [x] Routes mounted at `/api/courses` in `api.routes.js` with public browsing and enriched student recommendations.
+- [x] Existing high-taste frontend UI at `frontend/src/app/courses/page.tsx` and dynamic slug page `frontend/src/app/courses/[slug]/page.tsx`.
+
+#### ⏳ Kya Kaam Pending Hai:
+- [ ] **Database Migration Sync**: Run `cd backend; npx prisma db push` to push the new `Course` table into PostgreSQL.
+- [ ] **Initial Roadmaps Seed**: Seed 5-6 sample high-demand roadmaps (Next.js, Node.js, DevOps, DSA, AI/ML) into the DB.
+- [ ] **Phase 2 (Inner Content)**: Chapters, video embeds, syllabus notes, and exam player modules inside each course.
+- [ ] **Frontend API Integration**: Connect `frontend/src/app/courses/page.tsx` to fetch from `/api/courses`.
+
+---
+
+### 8. 🏢 TPO Drive Management & Round Progression *(Currently On Hold)*
 TPO administration tools for shortlisting candidates and advancing interview stages.
 
 #### ✅ Kya Kaam Ho Gaya Hai:
@@ -181,7 +227,7 @@ TPO administration tools for shortlisting candidates and advancing interview sta
 
 ---
 
-### 8. 🤖 AI Job Scraper & Normalizer Bot *(Currently On Hold)*
+### 9. 🤖 AI Job Scraper & Normalizer Bot *(Currently On Hold)*
 Autonomous crawler pipeline for importing external tech jobs into OnlyJobs.
 
 #### ✅ Kya Kaam Ho Gaya Hai:
@@ -194,31 +240,11 @@ Autonomous crawler pipeline for importing external tech jobs into OnlyJobs.
 
 ---
 
-### 9. 📚 Courses, LMS & Coding Playground *(Extra / Prototype)*
-Online classes, coding practice questions, and exam player.
+## 🎯 Next Session's Recommended Next Steps
 
-* **Current Files**:
-  - `components/student-profile/src/components/courses/ExamPlayerModal.tsx`
-  - `frontend/src/app/courses/page.tsx`
-  - `frontend/src/app/coding/page.tsx`
-
-#### ✅ Kya Kaam Ho Gaya Hai:
-- [x] Standalone frontend UI prototypes for course viewing and Exam Player modal.
-
-#### ⏳ Kya Kaam Pending Hai:
-- [ ] Schema models not created yet (`Course`, `Module`, `Quiz`, `ExamSubmission`, `CodingProblem`).
-- [ ] Backend routes and controllers not built.
-- [ ] Code execution sandbox / Judge0 API integration for coding activities.
-
----
-
-## 🎯 Recommended Next Immediate Steps (Priority Order)
-
-1. **Step 1: Database Push (`npx prisma db push`)**  
-   Start PostgreSQL and push schema so all tables exist physically in DB.
-2. **Step 2: Connect Frontend to Backend on `/jobs`**  
-   Make `/jobs` page fetch real drives and applications instead of dummy data.
-3. **Step 3: Frontend Auth Flow**  
-   Allow users to log in as Student or TPO on the frontend so sessions persist via cookies.
-4. **Step 4: Resume TPO Round Progression & Shortlisting Engine**  
-   Build the bulk shortlisting and applicant review endpoints.
+1. **Step 1: Database Sync (`cd backend; npx prisma db push`)**  
+   Sync both `Jobs` and `Course` tables physically into PostgreSQL.
+2. **Step 2: Seed Top Curated Roadmaps**  
+   Add 5-6 real curated roadmaps into the database for immediate testing.
+3. **Step 3: Connect Frontend to Backend on `/courses` or `/jobs`**  
+   Replace mock data with real live API calls.

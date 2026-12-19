@@ -463,3 +463,47 @@ model RawJobPosting {
     @@index([status])
     @@index([source])
 }
+
+// ============================================================================
+// 7. COURSES & LEARNING PATHWAYS (Free Curated YouTube & Open Roadmaps)
+// ============================================================================
+
+enum CourseCategory {
+    FRONTEND
+    BACKEND
+    FULLSTACK
+    DEVOPS
+    DSA
+    AIML
+    SYSTEMS
+    SECURITY
+    MOBILE
+}
+
+model Course {
+    id           String         @id @default(uuid())
+    slug         String         @unique // e.g. "backend-nodejs-microservices"
+    title        String         @db.VarChar(150)
+    category     CourseCategory
+    overview     String         @db.Text
+    thumbnailUrl String?
+
+    // Core recommendation driver: Student ke projects aur skills se ye match hoga
+    skills String[] @default([]) // e.g. ["Node.js", "Express", "PostgreSQL", "Docker", "Redis"]
+
+    isPublished Boolean @default(true)
+
+    // Learning Track Metrics
+    rating        Float @default(4.8)
+    reviewCount   Int   @default(0)
+    lessonsCount  Int   @default(12)
+    studentsCount Int   @default(0)
+    labHours      Int   @default(20) // Estimated hands-on hours
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([category])
+    @@index([slug])
+    @@index([isPublished])
+}

@@ -1,5 +1,5 @@
 import { Router } from "express";
-
+import courseRoutes from "../courses/routes/course.route.js";
 import { authenticateUser } from "../auth/middlewares/auth.middleware.js";
 
 import userRoutes from "./user.routes.js";
@@ -23,6 +23,7 @@ const router = Router();
 // Open & Self-Governed Module Routes
 router.use("/alumni", alumniRoutes);
 router.use("/jobs", jobRoutes);
+router.use("/courses", courseRoutes);
 
 // Centralized authentication (Baaki internal routes ke liye)
 router.use(authenticateUser);
