@@ -203,9 +203,31 @@ export async function getAlumniById(req, res) {
         });
     }
 }
+function isValidHttpUrl(value) {
+    try {
+        const u = new URL(value);
+        return u.protocol === "http:" || u.protocol === "https:";
+    } catch {
+        return false;
+    }
+}
+
+function isValidLinkedinUrl(value) {
+    try {
+        const u = new URL(value);
+        const host = u.hostname.toLowerCase();
+        return (
+            (u.protocol === "http:" || u.protocol === "https:") &&
+            (host === "linkedin.com" || host.endsWith(".linkedin.com"))
+        );
+    } catch {
+        return false;
+    }
+}
+
 /**
  * POST /api/alumni
- * Naya alumni record create karta hai (TPO Admin / Ingestion Crawler ke dwara).
+ * Naya alumni record create karta hai (ADMIN only).
  */
 export async function createAlumniRecord(req, res) {
     try {
@@ -220,7 +242,6 @@ export async function createAlumniRecord(req, res) {
             domain,
             skills = [],
             linkedinUrl,
-            verifiedByTpo = true,
             workEmail,
         } = req.body;
 
@@ -232,23 +253,57 @@ export async function createAlumniRecord(req, res) {
             });
         }
 
+        const parsedYear = Number.parseInt(passoutYear, 10);
+        const maxYear = new Date().getFullYear() + 6;
+        if (!Number.isInteger(parsedYear) || parsedYear < 1990 || parsedYear > maxYear) {
+            return res.status(400).json({
+                success: false,
+                message: `passoutYear must be a valid year between 1990 and ${maxYear}.`,
+            });
+        }
+
+        const cleanLinkedinUrl = String(linkedinUrl).trim();
+        if (!isValidLinkedinUrl(cleanLinkedinUrl)) {
+            return res.status(400).json({
+                success: false,
+                message: "linkedinUrl must be a valid http(s) LinkedIn URL.",
+            });
+        }
+
+        const cleanAvatarUrl = avatarUrl?.trim() || null;
+        if (cleanAvatarUrl && !isValidHttpUrl(cleanAvatarUrl)) {
+            return res.status(400).json({
+                success: false,
+                message: "avatarUrl must be a valid http(s) URL.",
+            });
+        }
+
+        const cleanWorkEmail = workEmail?.trim() || null;
+        if (cleanWorkEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanWorkEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "workEmail must be a valid email address.",
+            });
+        }
+
         // Auto-generate batch if missing (e.g. 2024 -> 'Class of 2024')
-        const normalizedBatch = batch || `Class of ${passoutYear}`;
+        const normalizedBatch = batch?.trim() || `Class of ${parsedYear}`;
 
         const newAlumnus = await prisma.alumniDirectory.create({
             data: {
-                fullName: fullName.trim(),
-                avatarUrl: avatarUrl?.trim() || null,
-                company: company.trim(),
-                role: role.trim(),
-                batch: normalizedBatch.trim(),
-                passoutYear: parseInt(passoutYear, 10),
-                branch: branch.trim().toUpperCase(),
-                domain: domain.trim(),
-                skills: Array.isArray(skills) ? skills.map((s) => s.trim()) : [],
-                linkedinUrl: linkedinUrl.trim(),
-                verifiedByTpo: Boolean(verifiedByTpo),
-                workEmail: workEmail?.trim() || null,
+                fullName: String(fullName).trim(),
+                avatarUrl: cleanAvatarUrl,
+                company: String(company).trim(),
+                role: String(role).trim(),
+                batch: normalizedBatch,
+                passoutYear: parsedYear,
+                branch: String(branch).trim().toUpperCase(),
+                domain: String(domain).trim(),
+                skills: Array.isArray(skills) ? skills.map((s) => String(s).trim()).filter(Boolean) : [],
+                linkedinUrl: cleanLinkedinUrl,
+                // Always server-controlled (route is restricted to ADMIN)
+                verifiedByTpo: true,
+                workEmail: cleanWorkEmail,
             },
         });
 
@@ -262,7 +317,7 @@ export async function createAlumniRecord(req, res) {
         return res.status(500).json({
             success: false,
             message: "Failed to create alumni record",
-            error: error.message,
+            ...(process.env.NODE_ENV !== "production" && { error: error.message }),
         });
     }
 }

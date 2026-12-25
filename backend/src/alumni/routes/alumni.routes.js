@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { authenticateUser } from "../../shared/middlewares/auth.middleware.js";
+import { authorizeRoles } from "../../shared/middlewares/role.middleware.js";
 import {
     getAlumniList,
     getAlumniStats,
@@ -22,9 +24,9 @@ router.get("/stats", getAlumniStats);
 router.get("/:id", getAlumniById);
 
 /**
- * Admin / TPO Ingestion Endpoint
+ * Admin-Only Ingestion Endpoint
  */
-// 4. Create new alumni record
-router.post("/", createAlumniRecord);
+// 4. Create new alumni record (ADMIN only)
+router.post("/", authenticateUser, authorizeRoles("ADMIN"), createAlumniRecord);
 
 export default router;

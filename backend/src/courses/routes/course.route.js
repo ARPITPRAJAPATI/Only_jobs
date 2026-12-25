@@ -26,8 +26,8 @@ router.get("/recommended", optionalAuthenticateUser, getRecommendedCourses);
 router.get("/:slug", getCourseBySlug);
 
 // ==========================================
-// 4. Admin / Teacher: Create New Curated Roadmap
+// 4. Admin Only: Create New Curated Roadmap
 // ==========================================
-router.post("/", authenticateUser, authorizeRoles("ADMIN", "TEACHER", "TPO"), createCourse);
+router.post("/", authenticateUser, authorizeRoles("ADMIN"), createCourse);
 
 export default router;

@@ -8,6 +8,8 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    // Use session-mode pooler (DIRECT_URL :5432) for DDL/migrations when set;
+    // fall back to DATABASE_URL for local Docker Postgres.
+    url: process.env.DIRECT_URL || env("DATABASE_URL"),
   },
 });
