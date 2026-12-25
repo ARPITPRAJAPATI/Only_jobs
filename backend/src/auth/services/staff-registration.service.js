@@ -1,6 +1,6 @@
 import prisma from "../../config/prisma.js";
-import { hashPassword } from "../utils/password.util.js";
-import { getStaffFromRegistry } from "./registry/staff-registry.service.js";
+import { hashPassword } from "../../shared/utils/password.util.js";
+import { getStaffFromRegistry } from "../../staff/services/staff-registry.service.js";
 
 export const registerStaff = async ({ email, password }) => {
 

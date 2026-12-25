@@ -1,12 +1,12 @@
 import {
     getStaffProfile,
     upsertStaffProfile,
-} from "../auth/services/staff-profile.service.js";
+} from "../services/staff-profile.service.js";
 
 import {
     addStaffToRegistry,
     getAllStaffFromRegistry,
-} from "../auth/services/registry/staff-registry.service.js";
+} from "../services/staff-registry.service.js";
 
 // GET /api/staff/profile
 export const getMyStaffProfile = async (req, res) => {

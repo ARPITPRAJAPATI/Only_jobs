@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { authenticateUser, optionalAuthenticateUser } from "../../auth/middlewares/auth.middleware.js";
-import { authorizeRoles } from "../../auth/middlewares/role.middleware.js";
+import { authenticateUser, optionalAuthenticateUser } from "../../shared/middlewares/auth.middleware.js";
+import { authorizeRoles } from "../../shared/middlewares/role.middleware.js";
 import {
     getCourses,
     getRecommendedCourses,

@@ -1,4 +1,4 @@
-import prisma from "../config/prisma.js";
+import prisma from "../../config/prisma.js";
 
 export const addAcademicRecord = async (req, res) => {
     try {

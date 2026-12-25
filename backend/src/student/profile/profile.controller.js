@@ -1,4 +1,4 @@
-import prisma from "../config/prisma.js";
+import prisma from "../../config/prisma.js";
 
 // 1. Create Student Profile (Student only)
 export const createProfile = async (req, res) => {

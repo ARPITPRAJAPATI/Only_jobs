@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticateUser, optionalAuthenticateUser } from "../../auth/middlewares/auth.middleware.js";
+import { authenticateUser, optionalAuthenticateUser } from "../../shared/middlewares/auth.middleware.js";
 import {
     getJobDrives,
     getOffCampusJobs,

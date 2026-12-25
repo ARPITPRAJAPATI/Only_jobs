@@ -1,4 +1,4 @@
-import { getCurrentUser, changePassword } from "../auth/services/auth.service.js";
+import { getCurrentUser, changePassword } from "../../auth/services/auth.service.js";
 
 // GET /api/users/me
 export const getMe = async (req, res) => {

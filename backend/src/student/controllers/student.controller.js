@@ -1,5 +1,5 @@
-import prisma from "../config/prisma.js";
-import { hashPassword } from "../auth/utils/password.util.js";
+import prisma from "../../config/prisma.js";
+import { hashPassword } from "../../shared/utils/password.util.js";
 
 // 1. Admin only: Register student record + create login account in one step
 export const registerStudent = async (req, res) => {

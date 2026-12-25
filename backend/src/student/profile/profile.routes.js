@@ -5,7 +5,7 @@ import {
     getStudentProfile,
     updateProfile,
     deleteProfile,
-} from "../controllers/profile.controller.js";
+} from "./profile.controller.js";
 
 const router = Router();
 

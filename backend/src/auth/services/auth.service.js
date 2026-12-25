@@ -1,7 +1,7 @@
 import prisma from "../../config/prisma.js";
 
-import { generateToken } from "../utils/token.util.js";
-import { comparePassword, hashPassword } from "../utils/password.util.js";
+import { generateToken } from "../../shared/utils/token.util.js";
+import { comparePassword, hashPassword } from "../../shared/utils/password.util.js";
 
 export const loginUser = async ({ email, password }) => {
 

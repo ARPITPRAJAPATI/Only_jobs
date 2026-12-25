@@ -1,4 +1,4 @@
-import prisma from "../config/prisma.js";
+import prisma from "../../config/prisma.js";
 
 // 1. Student submits certification (Default isVerified: false)
 export const addCertification = async (req, res) => {

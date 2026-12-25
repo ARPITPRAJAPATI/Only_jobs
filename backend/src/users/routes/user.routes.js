@@ -2,7 +2,7 @@ import { Router } from "express";
 import {
     getMe,
     updatePassword,
-} from "./../controllers/user.controller.js";
+} from "../controllers/user.controller.js";
 
 const router = Router();
 

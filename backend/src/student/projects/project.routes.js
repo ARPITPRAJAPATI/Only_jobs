@@ -5,9 +5,9 @@ import {
     getStudentProjects,
     updateProject,
     deleteProject,
-} from "../controllers/project.controller.js";
+} from "./project.controller.js";
 
-import { authorizeRoles } from "../auth/middlewares/role.middleware.js";
+import { authorizeRoles } from "../../shared/middlewares/role.middleware.js";
 
 const router = Router();
 

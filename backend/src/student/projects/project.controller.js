@@ -1,4 +1,4 @@
-import prisma from "../config/prisma.js";
+import prisma from "../../config/prisma.js";
 
 // 1. Add Project (Only owner student)
 export const addProject = async (req, res) => {

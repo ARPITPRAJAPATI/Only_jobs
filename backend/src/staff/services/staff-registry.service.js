@@ -1,5 +1,5 @@
-import prisma from "../../../config/prisma.js";
-import { generateStaffId } from "../../utils/staff-id.util.js";
+import prisma from "../../config/prisma.js";
+import { generateStaffId } from "../utils/staff-id.util.js";
 
 export const addStaffToRegistry = async ({ email, role, name }) => {
     const normalizedEmail = email.trim().toLowerCase();

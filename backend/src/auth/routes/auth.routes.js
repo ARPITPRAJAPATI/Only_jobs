@@ -5,7 +5,7 @@ import {
     logout,
 } from "../controllers/auth.controller.js";
 
-import { authenticateUser } from "../middlewares/auth.middleware.js";
+import { authenticateUser } from "../../shared/middlewares/auth.middleware.js";
 
 const router = Router();
 

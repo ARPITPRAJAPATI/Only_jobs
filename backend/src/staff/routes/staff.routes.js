@@ -7,7 +7,7 @@ import {
     getStaffRegistry,
 } from "../controllers/staff.controller.js";
 
-import { authorizeRoles } from "../auth/middlewares/role.middleware.js";
+import { authorizeRoles } from "../../shared/middlewares/role.middleware.js";
 
 const router = Router();
 

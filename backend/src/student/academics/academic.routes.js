@@ -5,9 +5,9 @@ import {
     getAcademicRecords,
     updateAcademicRecord,
     deleteAcademicRecord,
-} from "../controllers/academic.controller.js";
+} from "./academic.controller.js";
 
-import { authorizeRoles } from "../auth/middlewares/role.middleware.js";
+import { authorizeRoles } from "../../shared/middlewares/role.middleware.js";
 
 const router = Router();
 

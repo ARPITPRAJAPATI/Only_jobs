@@ -1,4 +1,4 @@
-import prisma from "../config/prisma.js";
+import prisma from "../../config/prisma.js";
 
 // 1. Admin adds a new badge to the Master Catalog
 export const createCatalogBadge = async (req, res) => {

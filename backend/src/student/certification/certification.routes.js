@@ -6,9 +6,9 @@ import {
     updateCertification,
     deleteCertification,
     verifyCertification,
-} from "../controllers/certification.controller.js";
+} from "./certification.controller.js";
 
-import { authorizeRoles } from "../auth/middlewares/role.middleware.js";
+import { authorizeRoles } from "../../shared/middlewares/role.middleware.js";
 
 const router = Router();
 

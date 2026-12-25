@@ -1,17 +1,17 @@
 import { Router } from "express";
 import courseRoutes from "../courses/routes/course.route.js";
-import { authenticateUser } from "../auth/middlewares/auth.middleware.js";
+import { authenticateUser } from "../shared/middlewares/auth.middleware.js";
 
-import userRoutes from "./user.routes.js";
-import staffRoutes from "./staff.routes.js";
-import studentRoutes from "./student.routes.js";
+import userRoutes from "../users/routes/user.routes.js";
+import staffRoutes from "../staff/routes/staff.routes.js";
+import studentRoutes from "../student/routes/student.routes.js";
 
-import profileRoutes from "./profile.routes.js";
-import academicRoutes from "./academic.routes.js";
-import projectRoutes from "./project.routes.js";
-import certificationRoutes from "./certification.routes.js";
-import badgeRoutes from "./badge.routes.js";
-import feedRoutes from "./feed.routes.js";
+import profileRoutes from "../student/profile/profile.routes.js";
+import academicRoutes from "../student/academics/academic.routes.js";
+import projectRoutes from "../student/projects/project.routes.js";
+import certificationRoutes from "../student/certification/certification.routes.js";
+import badgeRoutes from "../student/badges/badge.routes.js";
+import feedRoutes from "../feed/routes/feed.routes.js";
 
 // 1. Alumni routes import karein
 import alumniRoutes from "../alumni/routes/alumni.routes.js";
