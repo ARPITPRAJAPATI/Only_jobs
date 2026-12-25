@@ -5,6 +5,7 @@ export const NAV = [
   { href: '/feed', label: 'Campus Feed', title: 'Campus Community Feed', icon: 'feed' },
   { href: '/academics', label: 'Class / Academics', title: 'Academics & Audit', icon: 'academics' },
   { href: '/alumni', label: 'Alumni', title: 'Alumni Network & Referrals', icon: 'alumni' },
+  { href: '/rankings', label: 'Rankings', title: 'Campus Student Rankings', icon: 'rankings' },
   { href: '/projects', label: 'Projects', title: 'Featured Projects', icon: 'projects' },
   { href: '/coding', label: 'Coding Activity', title: 'Coding Activity', icon: 'coding' },
   { href: '/badges', label: 'Badges', title: 'Verified Badges', icon: 'badges' },

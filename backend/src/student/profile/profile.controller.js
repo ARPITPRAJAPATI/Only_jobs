@@ -1,4 +1,5 @@
 import prisma from "../../config/prisma.js";
+import { enqueueStudentPlatforms } from "../../leaderboard/services/sync-queue.service.js";
 
 // 1. Create Student Profile (Student only)
 export const createProfile = async (req, res) => {
@@ -76,10 +77,26 @@ export const createProfile = async (req, res) => {
             },
         });
 
+        // Queue stats sync asynchronously (never blocks HTTP response or spikes external APIs)
+        const pendingUrls = {};
+        if (profile.githubUrl) pendingUrls.githubUrl = profile.githubUrl;
+        if (profile.leetcodeUrl) pendingUrls.leetcodeUrl = profile.leetcodeUrl;
+        if (profile.codeforcesUrl) pendingUrls.codeforcesUrl = profile.codeforcesUrl;
+
+        let syncQueued = {};
+        if (Object.keys(pendingUrls).length > 0) {
+            try {
+                syncQueued = await enqueueStudentPlatforms(targetStudentId, pendingUrls);
+            } catch (syncErr) {
+                console.warn("[createProfile] Failed to queue stats sync:", syncErr.message);
+            }
+        }
+
         return res.status(201).json({
             success: true,
             message: "Student profile created successfully",
             data: profile,
+            syncQueued,
         });
 
     } catch (error) {
@@ -179,6 +196,22 @@ export const updateProfile = async (req, res) => {
             });
         }
 
+        const existingProfile = await prisma.studentProfile.findUnique({
+            where: { studentId },
+            select: {
+                githubUrl: true,
+                leetcodeUrl: true,
+                codeforcesUrl: true,
+            },
+        });
+
+        if (!existingProfile) {
+            return res.status(404).json({
+                success: false,
+                message: "Student profile not found",
+            });
+        }
+
         const profile = await prisma.studentProfile.update({
             where: {
                 studentId,
@@ -196,10 +229,34 @@ export const updateProfile = async (req, res) => {
             },
         });
 
+        // Enqueue ONLY platforms whose URL actually changed (bio/avatar edits trigger zero outbound calls)
+        const changedUrls = {};
+        if (githubUrl !== undefined && profile.githubUrl !== existingProfile.githubUrl) {
+            changedUrls.githubUrl = profile.githubUrl;
+        }
+        if (leetcodeUrl !== undefined && profile.leetcodeUrl !== existingProfile.leetcodeUrl) {
+            changedUrls.leetcodeUrl = profile.leetcodeUrl;
+        }
+        if (codeforcesUrl !== undefined && profile.codeforcesUrl !== existingProfile.codeforcesUrl) {
+            changedUrls.codeforcesUrl = profile.codeforcesUrl;
+        }
+
+        let syncQueued = {};
+        if (Object.keys(changedUrls).length > 0) {
+            try {
+                syncQueued = await enqueueStudentPlatforms(studentId, changedUrls);
+            } catch (syncErr) {
+                console.warn("[updateProfile] Failed to queue stats sync:", syncErr.message);
+            }
+        }
+
         return res.status(200).json({
             success: true,
-            message: "Profile updated successfully",
+            message: Object.keys(changedUrls).length > 0
+                ? "Profile updated. Linked coding stats queued for sync."
+                : "Profile updated successfully",
             data: profile,
+            syncQueued,
         });
 
     } catch (error) {

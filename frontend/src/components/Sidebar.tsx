@@ -18,6 +18,7 @@ import {
   Sparkles,
   Briefcase,
   Users,
+  Trophy,
   PhoneCall,
 } from 'lucide-react';
 import { NAV } from '@/lib/nav';
@@ -32,6 +33,7 @@ const ICONS: Record<string, LucideIcon> = {
   feed: Newspaper,
   academics: GraduationCap,
   alumni: Users,
+  rankings: Trophy,
   projects: FolderGit2,
   coding: Activity,
   badges: BadgeCheck,

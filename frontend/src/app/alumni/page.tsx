@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/toast';
 import { useStudent } from '@/components/store';
+import { fetchAlumniList } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/lib/types';
 
@@ -392,6 +393,38 @@ export default function AlumniPage() {
   const [selectedCompany, setSelectedCompany] = useState('ALL');
   const [selectedDomain, setSelectedDomain] = useState('ALL');
   const [selectedBatch, setSelectedBatch] = useState('ALL');
+  const [liveAlumni, setLiveAlumni] = useState<AlumniMentor[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const res = await fetchAlumniList({ limit: 50 });
+      if (cancelled) return;
+      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+        const mapped: AlumniMentor[] = res.data.map((a) => ({
+          id: a.id,
+          name: a.name,
+          avatarUrl: a.avatarUrl || ALUMNI_DATA[0].avatarUrl,
+          company: a.company,
+          role: a.role,
+          batch: a.batch,
+          branch: a.branch,
+          domain: a.domain,
+          skills: a.skills ?? [],
+          isPackagePublic: false,
+          referralSlotsAvailable: 3,
+          linkedinUrl: a.linkedinUrl,
+          verifiedByTpo: a.verifiedByTpo,
+        }));
+        setLiveAlumni(mapped);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const alumniPool = liveAlumni ?? ALUMNI_DATA;
 
   // Modal State
   const [selectedMentor, setSelectedMentor] = useState<AlumniMentor | null>(null);
@@ -416,7 +449,7 @@ export default function AlumniPage() {
   }, [student.projects]);
 
   const filteredAlumni = useMemo(() => {
-    return ALUMNI_DATA.filter((al) => {
+    return alumniPool.filter((al) => {
       const matchSearch =
         search.trim() === '' ||
         al.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -429,10 +462,10 @@ export default function AlumniPage() {
 
       return matchSearch && matchCompany && matchDomain && matchBatch;
     });
-  }, [search, selectedCompany, selectedDomain, selectedBatch]);
-  const verifiedAlumniCount = ALUMNI_DATA.filter((alumni) => alumni.verifiedByTpo).length;
-  const representedCompanyCount = new Set(ALUMNI_DATA.map((alumni) => alumni.company)).size;
-  const featuredAlumni = ALUMNI_DATA[0];
+  }, [alumniPool, search, selectedCompany, selectedDomain, selectedBatch]);
+  const verifiedAlumniCount = alumniPool.filter((alumni) => alumni.verifiedByTpo).length;
+  const representedCompanyCount = new Set(alumniPool.map((alumni) => alumni.company)).size;
+  const featuredAlumni = alumniPool[0];
 
   const handleOpenModal = (mentor: AlumniMentor) => {
     setSelectedMentor(mentor);

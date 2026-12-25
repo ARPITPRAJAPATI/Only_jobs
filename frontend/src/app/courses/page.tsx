@@ -6,8 +6,39 @@ import { CourseFilterBar, COURSE_CATEGORIES } from '@/components/courses/CourseF
 import { CourseCard } from '@/components/courses/CourseCard';
 import { CourseGatekeeperModal } from '@/components/courses/CourseGatekeeperModal';
 import { COURSES_DATA, CourseItem } from '@/components/courses/coursesData';
+import { fetchCoursesList, fetchRecommendedCourses, type BackendCourse } from '@/lib/api';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+
+function mapBackendCourse(c: BackendCourse): CourseItem {
+  const validCat = ['FULLSTACK', 'DEVOPS', 'DSA', 'AIML', 'SYSTEMS', 'SECURITY', 'MOBILE'].includes(c.category)
+    ? (c.category as CourseItem['category'])
+    : 'FULLSTACK';
+  return {
+    id: c.id,
+    slug: c.slug,
+    title: c.title,
+    category: validCat,
+    categoryLabel: c.category,
+    priceTag: 'Free · Open Roadmap',
+    priceType: 'free',
+    thumbnailUrl: c.thumbnailUrl || COURSES_DATA[0].thumbnailUrl,
+    mentor: COURSES_DATA[0].mentor,
+    rating: c.rating,
+    reviewCount: c.reviewCount,
+    lessonsCount: c.lessonsCount,
+    studentsCount: c.studentsCount,
+    viewsCount: `${Math.max(1, Math.round(c.studentsCount * 2.4))}K`,
+    labHours: c.labHours,
+    currentPhase: 'BEGINNER',
+    overview: c.overview,
+    phases: COURSES_DATA[0].phases,
+    tpoPartner: 'Open Curated Track',
+    isRecommended: c.isRecommended,
+    matchScore: c.matchScore,
+    matchReason: c.matchReason,
+  };
+}
 
 export default function CoursesPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -16,6 +47,28 @@ export default function CoursesPage() {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [selectedCourse, setSelectedCourse] = useState<CourseItem | null>(null);
   const [isRecommendedOnly, setIsRecommendedOnly] = useState<boolean>(false);
+  const [liveCourses, setLiveCourses] = useState<CourseItem[] | null>(null);
+  const [liveRecommended, setLiveRecommended] = useState<CourseItem[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [allRes, recRes] = await Promise.all([
+        fetchCoursesList({ limit: 50 }),
+        fetchRecommendedCourses(),
+      ]);
+      if (cancelled) return;
+      if (allRes?.success && Array.isArray(allRes.data) && allRes.data.length > 0) {
+        setLiveCourses(allRes.data.map(mapBackendCourse));
+      }
+      if (recRes?.success && Array.isArray(recRes.data) && recRes.data.length > 0) {
+        setLiveRecommended(recRes.data.map(mapBackendCourse));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const category = new URLSearchParams(window.location.search).get('category');
@@ -25,12 +78,14 @@ export default function CoursesPage() {
     }
   }, []);
 
+  const baseCourses = liveCourses ?? COURSES_DATA;
+
   // Filter & Sort Logic
   const filteredCourses = useMemo(() => {
-    let list = [...COURSES_DATA];
+    let list = [...(isRecommendedOnly && liveRecommended ? liveRecommended : baseCourses)];
 
-    // Filter by Recommended
-    if (isRecommendedOnly) {
+    // Filter by Recommended (fallback mode when backend is offline)
+    if (isRecommendedOnly && !liveRecommended) {
       list = list.filter(
         (c) =>
           c.slug.includes('kubernetes') ||
@@ -61,7 +116,7 @@ export default function CoursesPage() {
     }
 
     return list;
-  }, [selectedCategory, sortBy, isRecommendedOnly]);
+  }, [baseCourses, liveRecommended, selectedCategory, sortBy, isRecommendedOnly]);
 
   // Pagination (8 or 12 per page)
   const itemsPerPage = 12;
@@ -74,7 +129,7 @@ export default function CoursesPage() {
   return (
     <div className="min-h-screen flex flex-col bg-bg text-ink font-sans transition-colors selection:bg-[#0969da]/20 selection:text-[#0969da]">
       <CourseHeroBanner
-        courseCount={COURSES_DATA.length}
+        courseCount={baseCourses.length}
         categoryCount={COURSE_CATEGORIES.length - 1}
       />
 

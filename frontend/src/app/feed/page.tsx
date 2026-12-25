@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { ArrowDownWideNarrow, ArrowUpRight, Check, ChevronDown, Heart, ImagePlus, MessageCircle, MoreHorizontal, Send, ShieldCheck, UserRoundCheck, X } from 'lucide-react';
 import { BadgeIcon } from '@/components/BadgeIcon';
 import { useStudent } from '@/components/store';
+import { createFeedPostRemote, deleteFeedPostRemote, fetchFeedPostsRemote } from '@/lib/api';
 import { trustBreakdown } from '@/lib/utils';
 
 interface Post {
@@ -79,7 +80,7 @@ function readDailyPostCount(storageKey: string) {
 }
 
 export default function FeedPage() {
-  const { student, catalog } = useStudent();
+  const { student, catalog, source } = useStudent();
   const trust = trustBreakdown(student).total;
   const approvedBadges = student.badges.filter((b) => b.status === 'APPROVED').length;
   const approvedBadgeIds = new Set(student.badges.filter((badge) => badge.status === 'APPROVED').map((badge) => badge.badgeId));
@@ -275,6 +276,64 @@ export default function FeedPage() {
     priya: true,
   });
 
+  // Hydrate feed posts from backend when authenticated & PostgreSQL is live
+  useEffect(() => {
+    if (source !== 'api') return;
+    let cancelled = false;
+    (async () => {
+      const res = await fetchFeedPostsRemote(undefined, 1, 20);
+      const rawPosts = res?.data?.posts;
+      if (cancelled || !res?.success || !Array.isArray(rawPosts) || rawPosts.length === 0) return;
+      const mapped: Post[] = rawPosts.map((p) => {
+        const author = (p.author as Record<string, unknown>) ?? {};
+        const name = String(author.name ?? 'KIET Member');
+        const initials = name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
+        const project = (p.project as Record<string, unknown> | null) ?? null;
+        const verifiedRaw = String(author.verifiedType ?? 'student');
+        const verifiedType: Post['author']['verifiedType'] =
+          verifiedRaw === 'dean' ? 'dean' : verifiedRaw === 'crpc' ? 'crpc' : 'student';
+        const typeRaw = String(p.type ?? 'PROJECT_SHOWCASE');
+        const postType: Post['type'] =
+          typeRaw === 'DEAN_NOTICE' || typeRaw === 'PLACEMENT_UPDATE' || typeRaw === 'HACKATHON_WIN'
+            ? typeRaw
+            : 'PROJECT_SHOWCASE';
+        return {
+          id: String(p.id),
+          type: postType,
+          author: {
+            name,
+            email: '',
+            role: String(author.subtitle ?? 'KIET Campus'),
+            dept: author.isStaff ? 'KIET Staff' : 'Student Contributor',
+            avatarUrl: typeof author.avatarUrl === 'string' ? author.avatarUrl : undefined,
+            initials,
+            time: p.isPinned ? 'Pinned' : new Date(String(p.createdAt ?? Date.now())).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }),
+            verifiedType,
+          },
+          content: String(p.content ?? ''),
+          hashtags: Array.isArray(p.hashtags) ? (p.hashtags as string[]) : undefined,
+          image: typeof p.imageUrl === 'string' ? p.imageUrl : undefined,
+          imageTag: typeof p.imageTag === 'string' ? p.imageTag : undefined,
+          projectLink: project && project.repoUrl
+            ? {
+                repo: String(project.repoUrl).replace(/^https?:\/\/github\.com\//, ''),
+                url: String(project.repoUrl),
+                stack: Array.isArray(project.techStack) ? (project.techStack as string[]) : [],
+              }
+            : undefined,
+          likes: Number((p as { likesCount?: number }).likesCount ?? 0),
+          comments: Number((p as { commentsCount?: number }).commentsCount ?? 0),
+          isLiked: false,
+          isOwnPost: author.studentId === student.id,
+        };
+      });
+      setPosts(mapped);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [source, student.id]);
+
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
     const content = postText.trim();
@@ -313,8 +372,16 @@ export default function FeedPage() {
       localStorage.setItem(quotaStorageKey, JSON.stringify({ date: getLocalDateKey(), count: nextCount }));
       setDailyQuota(DAILY_POST_LIMIT - nextCount);
 
+      let createdId = Date.now().toString();
+      if (source === 'api') {
+        const res = await createFeedPostRemote({ type: 'PROJECT_SHOWCASE', content });
+        if (res.ok && res.body?.data && typeof res.body.data.id === 'string') {
+          createdId = res.body.data.id;
+        }
+      }
+
       const newPost: Post = {
-        id: Date.now().toString(),
+        id: createdId,
         type: 'PROJECT_SHOWCASE',
         author: {
           name: student.name,
@@ -411,6 +478,9 @@ export default function FeedPage() {
   };
 
   const handleDeletePost = (postId: string) => {
+    if (source === 'api') {
+      void deleteFeedPostRemote(postId);
+    }
     setPosts((currentPosts) => currentPosts.filter((post) => post.id !== postId));
     setPostComments((currentComments) => {
       const { [postId]: _deletedComments, ...remainingComments } = currentComments;

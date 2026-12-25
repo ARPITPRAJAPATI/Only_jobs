@@ -77,3 +77,28 @@ export const ProcessingStatus = {
 } as const
 
 export type ProcessingStatus = (typeof ProcessingStatus)[keyof typeof ProcessingStatus]
+
+
+export const CourseCategory = {
+  FRONTEND: 'FRONTEND',
+  BACKEND: 'BACKEND',
+  FULLSTACK: 'FULLSTACK',
+  DEVOPS: 'DEVOPS',
+  DSA: 'DSA',
+  AIML: 'AIML',
+  SYSTEMS: 'SYSTEMS',
+  SECURITY: 'SECURITY',
+  MOBILE: 'MOBILE'
+} as const
+
+export type CourseCategory = (typeof CourseCategory)[keyof typeof CourseCategory]
+
+
+export const SyncStatus = {
+  IDLE: 'IDLE',
+  PENDING: 'PENDING',
+  SYNCED: 'SYNCED',
+  FAILED: 'FAILED'
+} as const
+
+export type SyncStatus = (typeof SyncStatus)[keyof typeof SyncStatus]

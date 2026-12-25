@@ -415,7 +415,9 @@ export const ModelName = {
   JobDrive: 'JobDrive',
   OffCampusJob: 'OffCampusJob',
   JobApplication: 'JobApplication',
-  RawJobPosting: 'RawJobPosting'
+  RawJobPosting: 'RawJobPosting',
+  Course: 'Course',
+  StudentStats: 'StudentStats'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -431,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "staffRegistry" | "staffProfile" | "student" | "studentProfile" | "academicRecord" | "project" | "certification" | "badgeCatalog" | "studentBadge" | "post" | "postLike" | "postComment" | "campusSignal" | "alumniDirectory" | "jobDrive" | "offCampusJob" | "jobApplication" | "rawJobPosting"
+    modelProps: "user" | "staffRegistry" | "staffProfile" | "student" | "studentProfile" | "academicRecord" | "project" | "certification" | "badgeCatalog" | "studentBadge" | "post" | "postLike" | "postComment" | "campusSignal" | "alumniDirectory" | "jobDrive" | "offCampusJob" | "jobApplication" | "rawJobPosting" | "course" | "studentStats"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1841,6 +1843,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Course: {
+      payload: Prisma.$CoursePayload<ExtArgs>
+      fields: Prisma.CourseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CourseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CourseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload>
+        }
+        findFirst: {
+          args: Prisma.CourseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CourseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload>
+        }
+        findMany: {
+          args: Prisma.CourseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload>[]
+        }
+        create: {
+          args: Prisma.CourseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload>
+        }
+        createMany: {
+          args: Prisma.CourseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CourseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload>[]
+        }
+        delete: {
+          args: Prisma.CourseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload>
+        }
+        update: {
+          args: Prisma.CourseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload>
+        }
+        deleteMany: {
+          args: Prisma.CourseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CourseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CourseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload>[]
+        }
+        upsert: {
+          args: Prisma.CourseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CoursePayload>
+        }
+        aggregate: {
+          args: Prisma.CourseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCourse>
+        }
+        groupBy: {
+          args: Prisma.CourseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CourseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CourseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CourseCountAggregateOutputType> | number
+        }
+      }
+    }
+    StudentStats: {
+      payload: Prisma.$StudentStatsPayload<ExtArgs>
+      fields: Prisma.StudentStatsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StudentStatsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StudentStatsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload>
+        }
+        findFirst: {
+          args: Prisma.StudentStatsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StudentStatsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload>
+        }
+        findMany: {
+          args: Prisma.StudentStatsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload>[]
+        }
+        create: {
+          args: Prisma.StudentStatsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload>
+        }
+        createMany: {
+          args: Prisma.StudentStatsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StudentStatsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload>[]
+        }
+        delete: {
+          args: Prisma.StudentStatsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload>
+        }
+        update: {
+          args: Prisma.StudentStatsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload>
+        }
+        deleteMany: {
+          args: Prisma.StudentStatsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StudentStatsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StudentStatsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload>[]
+        }
+        upsert: {
+          args: Prisma.StudentStatsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StudentStatsPayload>
+        }
+        aggregate: {
+          args: Prisma.StudentStatsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStudentStats>
+        }
+        groupBy: {
+          args: Prisma.StudentStatsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudentStatsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StudentStatsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StudentStatsCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2202,6 +2352,89 @@ export const RawJobPostingScalarFieldEnum = {
 export type RawJobPostingScalarFieldEnum = (typeof RawJobPostingScalarFieldEnum)[keyof typeof RawJobPostingScalarFieldEnum]
 
 
+export const CourseScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  category: 'category',
+  overview: 'overview',
+  thumbnailUrl: 'thumbnailUrl',
+  skills: 'skills',
+  isPublished: 'isPublished',
+  rating: 'rating',
+  reviewCount: 'reviewCount',
+  lessonsCount: 'lessonsCount',
+  studentsCount: 'studentsCount',
+  labHours: 'labHours',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof CourseScalarFieldEnum]
+
+
+export const StudentStatsScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  cachedCgpa: 'cachedCgpa',
+  isAcademicVerified: 'isAcademicVerified',
+  activeBacklogs: 'activeBacklogs',
+  githubUsername: 'githubUsername',
+  githubContributions: 'githubContributions',
+  githubCommits: 'githubCommits',
+  githubPrs: 'githubPrs',
+  githubIssues: 'githubIssues',
+  githubRepos: 'githubRepos',
+  githubFollowers: 'githubFollowers',
+  githubCalendar: 'githubCalendar',
+  githubStatus: 'githubStatus',
+  githubLastSyncedAt: 'githubLastSyncedAt',
+  githubError: 'githubError',
+  leetcodeUsername: 'leetcodeUsername',
+  leetcodeSolved: 'leetcodeSolved',
+  leetcodeEasy: 'leetcodeEasy',
+  leetcodeMedium: 'leetcodeMedium',
+  leetcodeHard: 'leetcodeHard',
+  leetcodeRating: 'leetcodeRating',
+  leetcodeContests: 'leetcodeContests',
+  leetcodeGlobalRank: 'leetcodeGlobalRank',
+  leetcodeCalendar: 'leetcodeCalendar',
+  leetcodeStatus: 'leetcodeStatus',
+  leetcodeLastSyncedAt: 'leetcodeLastSyncedAt',
+  leetcodeError: 'leetcodeError',
+  codeforcesUsername: 'codeforcesUsername',
+  codeforcesRating: 'codeforcesRating',
+  codeforcesMaxRating: 'codeforcesMaxRating',
+  codeforcesRank: 'codeforcesRank',
+  codeforcesSolved: 'codeforcesSolved',
+  codeforcesStatus: 'codeforcesStatus',
+  codeforcesLastSyncedAt: 'codeforcesLastSyncedAt',
+  codeforcesError: 'codeforcesError',
+  followersCount: 'followersCount',
+  overallScore: 'overallScore',
+  academicScore: 'academicScore',
+  leetcodeScore: 'leetcodeScore',
+  githubScore: 'githubScore',
+  codeforcesScore: 'codeforcesScore',
+  followersScore: 'followersScore',
+  overallRank: 'overallRank',
+  previousOverallRank: 'previousOverallRank',
+  academicRank: 'academicRank',
+  previousAcademicRank: 'previousAcademicRank',
+  leetcodeRank: 'leetcodeRank',
+  previousLeetcodeRank: 'previousLeetcodeRank',
+  githubRank: 'githubRank',
+  previousGithubRank: 'previousGithubRank',
+  codingRank: 'codingRank',
+  previousCodingRank: 'previousCodingRank',
+  lastRankedAt: 'lastRankedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudentStatsScalarFieldEnum = (typeof StudentStatsScalarFieldEnum)[keyof typeof StudentStatsScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2215,6 +2448,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -2422,6 +2663,34 @@ export type EnumProcessingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 export type ListEnumProcessingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProcessingStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'CourseCategory'
+ */
+export type EnumCourseCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CourseCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'CourseCategory[]'
+ */
+export type ListEnumCourseCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CourseCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SyncStatus'
+ */
+export type EnumSyncStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SyncStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SyncStatus[]'
+ */
+export type ListEnumSyncStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SyncStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -2592,6 +2861,8 @@ export type GlobalOmitConfig = {
   offCampusJob?: Prisma.OffCampusJobOmit
   jobApplication?: Prisma.JobApplicationOmit
   rawJobPosting?: Prisma.RawJobPostingOmit
+  course?: Prisma.CourseOmit
+  studentStats?: Prisma.StudentStatsOmit
 }
 
 /* Types for Logging */

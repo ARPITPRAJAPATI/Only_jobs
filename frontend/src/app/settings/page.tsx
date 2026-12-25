@@ -10,7 +10,38 @@ import { Button, Card, CardHeader, Chip, Field, PageGrid } from '@/components/ui
 import { ProfileSubnav } from '@/components/ProfileSubnav';
 import { isHttpUrl } from '@/lib/utils';
 
-const HANDLE_RE = /^[A-Za-z0-9_.-]{1,39}$/;
+const HANDLE_RE = /^[A-Za-z0-9_.-]{1,50}$/;
+
+function parseHandleOrUrl(key: string, input: string): string | null {
+  const raw = input.trim().replace(/^@/, '');
+  if (!raw) return null;
+  if (HANDLE_RE.test(raw)) return raw;
+  try {
+    const u = new URL(raw.startsWith('http') ? raw : `https://${raw}`);
+    const parts = u.pathname.split('/').filter(Boolean);
+    const host = u.hostname.toLowerCase();
+    if (key === 'githubHandle' && host.includes('github.com') && parts[0]) return parts[0];
+    if (key === 'leetcodeHandle' && host.includes('leetcode.com')) {
+      const h = parts[0]?.toLowerCase() === 'u' ? parts[1] : parts[0];
+      if (h) return h;
+    }
+    if (key === 'codeforcesHandle' && host.includes('codeforces.com')) {
+      const h = parts[0]?.toLowerCase() === 'profile' ? parts[1] : parts[0];
+      if (h) return h;
+    }
+    if (key === 'codechefHandle' && host.includes('codechef.com')) {
+      const h = parts[0]?.toLowerCase() === 'users' ? parts[1] : parts[0];
+      if (h) return h;
+    }
+    if (key === 'gfgHandle' && host.includes('geeksforgeeks.org')) {
+      const h = parts[0]?.toLowerCase() === 'user' || parts[0]?.toLowerCase() === 'profile' ? parts[1] : parts[0];
+      if (h) return h;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export default function SettingsPage() {
   const { ready } = useStudent();
@@ -19,8 +50,21 @@ export default function SettingsPage() {
 }
 
 function SettingsView() {
-  const { student, updateProfile, setFrozen, resetDemo, source } = useStudent();
+  const { student, updateProfile, setFrozen, resetDemo, source, login, logout, refreshFromBackend, authenticatedRole } = useStudent();
   const toast = useToast();
+  const [authEmail, setAuthEmail] = useState('arpit.prajapati@kiet.edu');
+  const [authPassword, setAuthPassword] = useState('Password@123');
+  const [authBusy, setAuthBusy] = useState(false);
+
+  const handleBackendLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthBusy(true);
+    try {
+      await login(authEmail, authPassword);
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   const [bio, setBio] = useState(student.bio ?? '');
   const [avatarUrl, setAvatarUrl] = useState(student.avatarUrl ?? '');
@@ -50,8 +94,18 @@ function SettingsView() {
     if (avatarUrl && !isHttpUrl(avatarUrl)) err.avatarUrl = 'Must be a valid http(s) URL';
     if (linkedinUrl && !isHttpUrl(linkedinUrl)) err.linkedinUrl = 'Must be a valid http(s) URL';
     if (xUrl && !isHttpUrl(xUrl)) err.xUrl = 'Must be a valid http(s) URL';
+    const parsedHandles: Record<keyof typeof handles, string | null> = {
+      githubHandle: null,
+      leetcodeHandle: null,
+      codeforcesHandle: null,
+      codechefHandle: null,
+      gfgHandle: null,
+    };
     (Object.keys(handles) as (keyof typeof handles)[]).forEach((k) => {
-      if (handles[k] && !HANDLE_RE.test(handles[k])) err[k] = 'Letters, numbers, . _ - only';
+      if (!handles[k].trim()) return;
+      const parsed = parseHandleOrUrl(k, handles[k]);
+      if (!parsed) err[k] = 'Enter a valid username or profile URL';
+      else parsedHandles[k] = parsed;
     });
     setErrors(err);
     if (Object.keys(err).length) return;
@@ -62,13 +116,20 @@ function SettingsView() {
       avatarUrl: n(avatarUrl),
       linkedinUrl: n(linkedinUrl),
       xUrl: n(xUrl),
-      githubHandle: n(handles.githubHandle),
-      leetcodeHandle: n(handles.leetcodeHandle),
-      codeforcesHandle: n(handles.codeforcesHandle),
-      codechefHandle: n(handles.codechefHandle),
-      gfgHandle: n(handles.gfgHandle),
+      githubHandle: parsedHandles.githubHandle,
+      leetcodeHandle: parsedHandles.leetcodeHandle,
+      codeforcesHandle: parsedHandles.codeforcesHandle,
+      codechefHandle: parsedHandles.codechefHandle,
+      gfgHandle: parsedHandles.gfgHandle,
     });
-    if (ok) toast('Profile saved. New coding handles sync at midnight.');
+    setHandles({
+      githubHandle: parsedHandles.githubHandle ?? '',
+      leetcodeHandle: parsedHandles.leetcodeHandle ?? '',
+      codeforcesHandle: parsedHandles.codeforcesHandle ?? '',
+      codechefHandle: parsedHandles.codechefHandle ?? '',
+      gfgHandle: parsedHandles.gfgHandle ?? '',
+    });
+    if (ok) toast('Profile saved. Coding stats queued for sync.');
   };
 
   const handleField = (key: keyof typeof handles, label: string, placeholder: string) => (
@@ -110,11 +171,11 @@ function SettingsView() {
               <Field label="X (Twitter) URL" error={errors.xUrl}>
                 <input className="input" value={xUrl} onChange={(e) => setXUrl(e.target.value)} placeholder="https://x.com/…" />
               </Field>
-              {handleField('githubHandle', 'GitHub username', 'octocat')}
-              {handleField('leetcodeHandle', 'LeetCode username', 'neal_wu')}
-              {handleField('codeforcesHandle', 'Codeforces handle', 'tourist')}
-              {handleField('codechefHandle', 'CodeChef handle', 'gennady')}
-              {handleField('gfgHandle', 'GeeksforGeeks handle', 'username')}
+              {handleField('githubHandle', 'GitHub username or URL', 'https://github.com/octocat')}
+              {handleField('leetcodeHandle', 'LeetCode username or URL', 'https://leetcode.com/u/lee215')}
+              {handleField('codeforcesHandle', 'Codeforces handle or URL', 'https://codeforces.com/profile/tourist')}
+              {handleField('codechefHandle', 'CodeChef handle or URL', 'gennady')}
+              {handleField('gfgHandle', 'GeeksforGeeks handle or URL', 'username')}
             </div>
             <div className="mt-5 flex justify-end">
               <Button type="submit">Save changes</Button>
@@ -144,6 +205,42 @@ function SettingsView() {
       <Card>
         <CardHeader title="Appearance & Themes" subtitle="Institutional color systems calibrated for campus readability" icon={<Palette className="h-4 w-4" />} />
         <ThemeSwitcher variant="cards" />
+      </Card>
+
+      <Card>
+        <CardHeader
+          title="Backend Session (Testing)"
+          subtitle="Keep Arpit as active user and connect to Express + PostgreSQL"
+          icon={<Lock className="h-4 w-4" />}
+          action={<Chip tone={source === 'api' ? 'good' : 'warn'}>{source === 'api' ? `Live (${authenticatedRole ?? 'AUTH'})` : 'Preview Mode'}</Chip>}
+        />
+        {source === 'api' ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line/80 bg-surface2/40 p-4">
+            <div className="text-xs text-muted">
+              Connected as <strong className="text-ink">{student.name}</strong> ({student.email}). Profile edits, projects, badges, certifications, and job applications now sync with PostgreSQL.
+            </div>
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="secondary" onClick={() => void refreshFromBackend()}>
+                Refresh
+              </Button>
+              <Button size="sm" variant="danger" onClick={() => void logout()}>
+                Disconnect
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleBackendLogin} className="grid gap-3 sm:grid-cols-3 sm:items-end">
+            <Field label="Email">
+              <input className="input" type="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} />
+            </Field>
+            <Field label="Password">
+              <input className="input" type="password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} />
+            </Field>
+            <Button type="submit" disabled={authBusy}>
+              {authBusy ? 'Connecting…' : 'Connect to Backend'}
+            </Button>
+          </form>
+        )}
       </Card>
 
       <Card>

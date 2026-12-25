@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Briefcase,
@@ -27,6 +27,14 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/components/toast';
 import { useStudent } from '@/components/store';
+import {
+  acceptJobOfferRemote,
+  applyToJobDriveRemote,
+  fetchJobApplications,
+  fetchJobDrives,
+  fetchOffCampusJobs,
+  withdrawJobApplicationRemote,
+} from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 // ============================================================================
@@ -468,12 +476,88 @@ const PIPELINE_STAGES: { stage: ApplicationStage; label: string; stepNumber: num
 
 export default function JobsPage() {
   const toast = useToast();
-  const { student } = useStudent();
+  const { student, source } = useStudent();
   const [activeTab, setActiveTab] = useState<JobSectionTab>('TPO_DRIVES');
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | 'SDE' | 'INTERN' | 'DATA' | 'DEVOPS'>('ALL');
   const [search, setSearch] = useState('');
+  const [liveDrives, setLiveDrives] = useState<JobDrive[] | null>(null);
+  const [liveOffCampus, setLiveOffCampus] = useState<OffCampusJob[] | null>(null);
   const [collegeApplications, setCollegeApplications] = useState<CollegeJobApplication[]>(INITIAL_COLLEGE_APPLICATIONS);
   const [selectedDriveForModal, setSelectedDriveForModal] = useState<JobDrive | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [drivesRes, offRes, appsRes] = await Promise.all([
+        fetchJobDrives({ limit: 50 }),
+        fetchOffCampusJobs({ limit: 50 }),
+        fetchJobApplications(),
+      ]);
+      if (cancelled) return;
+      if (drivesRes?.success && Array.isArray(drivesRes.data) && drivesRes.data.length > 0) {
+        setLiveDrives(
+          drivesRes.data.map((d) => ({
+            id: String(d.id),
+            company: String(d.company),
+            logoLetter: String(d.logoLetter ?? 'CO'),
+            role: String(d.role),
+            type: d.type === 'Internship' ? 'Internship' : 'Full-time',
+            category: (['SDE', 'INTERN', 'DATA', 'DEVOPS'].includes(String(d.category)) ? String(d.category) : 'SDE') as JobDrive['category'],
+            ctc: String(d.ctc),
+            ctcLpa: Number(d.ctcLpa ?? 0),
+            isDreamCompany: Boolean(d.isDreamCompany),
+            location: String(d.location ?? 'Pan India'),
+            deadline: String(d.deadline),
+            cgpaCutoff: Number(d.cgpaCutoff ?? 0),
+            allowedBranches: Array.isArray(d.allowedBranches) ? (d.allowedBranches as string[]) : [],
+            maxBacklogs: Number(d.maxBacklogs ?? 0),
+            batch: String(d.batch ?? '2026 Batch'),
+            requiredTrack: String(d.requiredTrack ?? 'Core Engineering Foundations'),
+            description: String(d.description ?? ''),
+          })),
+        );
+      }
+      if (offRes?.success && Array.isArray(offRes.data) && offRes.data.length > 0) {
+        setLiveOffCampus(
+          offRes.data.map((j) => ({
+            id: String(j.id),
+            company: String(j.company),
+            logoLetter: String(j.logoLetter ?? 'OC'),
+            role: String(j.role),
+            type: j.type === 'Internship' ? 'Internship' : 'Full-time',
+            compensation: String(j.compensation),
+            location: String(j.location),
+            batchEligible: String(j.batchEligible),
+            deadline: String(j.deadline),
+            requiredSkills: Array.isArray(j.requiredSkills) ? (j.requiredSkills as string[]) : [],
+            portalSource: String(j.portalSource),
+            applyUrl: String(j.applyUrl),
+            isHot: Boolean(j.isHot),
+          })),
+        );
+      }
+      if (appsRes?.success && Array.isArray(appsRes.data)) {
+        setCollegeApplications(
+          appsRes.data.map((a) => ({
+            id: String(a.id),
+            driveId: String(a.driveId),
+            company: String(a.company),
+            role: String(a.role),
+            ctc: String(a.ctc),
+            appliedDate: String(a.appliedDate),
+            currentStage: (a.currentStage as ApplicationStage) ?? 'APPLIED',
+            isOfferAccepted: Boolean(a.isOfferAccepted),
+          })),
+        );
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [source]);
+
+  const drivesPool = liveDrives ?? TPO_DRIVES_DATA;
+  const offCampusPool = liveOffCampus ?? OFFCAMPUS_POSTINGS;
 
   // Derive Student Academic Metrics for Dynamic Eligibility
   const latestSemester = student.academics[student.academics.length - 1];
@@ -484,9 +568,9 @@ export default function JobsPage() {
   // Single Offer Policy tracking
   const acceptedOffer = collegeApplications.find((a) => a.isOfferAccepted);
   const currentOfferCtc = acceptedOffer ? (acceptedOffer.company === 'TCS Digital' ? 7.5 : 12.0) : null;
-  const highestCampusDrive = TPO_DRIVES_DATA.reduce(
+  const highestCampusDrive = drivesPool.reduce(
     (highest, drive) => drive.ctcLpa > highest.ctcLpa ? drive : highest,
-    TPO_DRIVES_DATA[0],
+    drivesPool[0],
   );
 
   // Superset Strict Eligibility Engine
@@ -538,7 +622,7 @@ export default function JobsPage() {
   const isAppliedToCollege = (driveId: string) => collegeApplications.some((app) => app.driveId === driveId);
 
   // Filtered TPO Drives
-  const filteredTpoDrives = TPO_DRIVES_DATA.filter((job) => {
+  const filteredTpoDrives = drivesPool.filter((job) => {
     const matchesFilter = selectedCategory === 'ALL' || job.category === selectedCategory;
     const matchesSearch =
       search.trim() === '' ||
@@ -549,7 +633,7 @@ export default function JobsPage() {
   });
 
   // Filtered Off-Campus
-  const filteredOffCampus = OFFCAMPUS_POSTINGS.filter((job) => {
+  const filteredOffCampus = offCampusPool.filter((job) => {
     return (
       search.trim() === '' ||
       job.company.toLowerCase().includes(search.toLowerCase()) ||
@@ -558,7 +642,33 @@ export default function JobsPage() {
     );
   });
 
-  const handleConfirmCollegeApplication = (drive: JobDrive) => {
+  const handleConfirmCollegeApplication = async (drive: JobDrive) => {
+    if (liveDrives && source === 'api') {
+      const res = await applyToJobDriveRemote(drive.id);
+      if (!res.ok) {
+        toast(res.body?.message || 'Could not submit application.', 'error');
+        return;
+      }
+      const appsRes = await fetchJobApplications();
+      if (appsRes?.success && Array.isArray(appsRes.data)) {
+        setCollegeApplications(
+          appsRes.data.map((a) => ({
+            id: String(a.id),
+            driveId: String(a.driveId),
+            company: String(a.company),
+            role: String(a.role),
+            ctc: String(a.ctc),
+            appliedDate: String(a.appliedDate),
+            currentStage: (a.currentStage as ApplicationStage) ?? 'APPLIED',
+            isOfferAccepted: Boolean(a.isOfferAccepted),
+          })),
+        );
+      }
+      setSelectedDriveForModal(null);
+      toast(`Successfully applied to ${drive.company}!`, 'success');
+      return;
+    }
+
     const newApp: CollegeJobApplication = {
       id: `app-${Date.now()}`,
       driveId: drive.id,
@@ -574,14 +684,28 @@ export default function JobsPage() {
     toast(`Successfully applied to ${drive.company}! Audited resume forwarded to recruiter.`, 'success');
   };
 
-  const handleAcceptOffer = (appId: string) => {
+  const handleAcceptOffer = async (appId: string) => {
+    if (liveDrives && source === 'api') {
+      const res = await acceptJobOfferRemote(appId);
+      if (!res.ok) {
+        toast(res.body?.message || 'Could not accept offer.', 'error');
+        return;
+      }
+    }
     setCollegeApplications((prev) =>
       prev.map((app) => (app.id === appId ? { ...app, isOfferAccepted: true } : app))
     );
     toast('Offer accepted! Placement recorded and standard non-dream drives frozen per college policy.', 'success');
   };
 
-  const handleWithdrawApplication = (appId: string) => {
+  const handleWithdrawApplication = async (appId: string) => {
+    if (liveDrives && source === 'api') {
+      const res = await withdrawJobApplicationRemote(appId);
+      if (!res.ok) {
+        toast(res.body?.message || 'Could not withdraw application.', 'error');
+        return;
+      }
+    }
     setCollegeApplications((prev) => prev.filter((app) => app.id !== appId));
     toast('Application withdrawn successfully.', 'info');
   };

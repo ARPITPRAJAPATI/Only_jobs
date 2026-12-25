@@ -17,6 +17,8 @@ import feedRoutes from "../feed/routes/feed.routes.js";
 import alumniRoutes from "../alumni/routes/alumni.routes.js";
 // 2. Jobs & Placement Engine routes import karein
 import jobRoutes from "../jobs/routes/job.routes.js";
+// 3. Leaderboard & Coding Stats routes import karein
+import leaderboardRoutes from "../leaderboard/routes/leaderboard.routes.js";
 
 const router = Router();
 
@@ -24,6 +26,7 @@ const router = Router();
 router.use("/alumni", alumniRoutes);
 router.use("/jobs", jobRoutes);
 router.use("/courses", courseRoutes);
+router.use("/leaderboard", leaderboardRoutes);
 
 // Centralized authentication (Baaki internal routes ke liye)
 router.use(authenticateUser);

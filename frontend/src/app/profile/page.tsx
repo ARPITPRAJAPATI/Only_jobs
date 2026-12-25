@@ -16,8 +16,9 @@ import {
   GraduationCap,
   Mail,
   Pencil,
+  Trophy,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { BadgeIcon } from '@/components/BadgeIcon';
 import { GithubIcon } from '@/components/BrandIcons';
@@ -29,30 +30,102 @@ import { useToast } from '@/components/toast';
 import { RotatingArcNavbar } from '@/components/RotatingArcNavbar';
 import { ProfileSocialCard } from '@/components/ProfileSocialCard';
 import { EmptyState, Stat } from '@/components/ui';
+import { fetchStudentStatsRemote } from '@/lib/api';
+import {
+  githubCalendarToDays,
+  leetcodeCalendarToDays,
+  syncPillClasses,
+  syncStatusLabel,
+  type LiveCodingStats,
+} from '@/lib/coding-stats';
 import {
   MAX_PROJECTS,
   activityStats,
+  cn,
   formatDate,
   formatDateTime,
   githubDays,
   latestCgpa,
   leetcodeDays,
   totalBacklogs,
+  type Day,
 } from '@/lib/utils';
 
 export default function OverviewPage() {
-  const { student, catalog } = useStudent();
+  const { student, catalog, studentDbId, source } = useStudent();
   const toast = useToast();
   const [copied, setCopied] = useState(false);
+  const [liveStats, setLiveStats] = useState<LiveCodingStats | null>(null);
+
+  useEffect(() => {
+    if (source !== 'api' || !studentDbId) {
+      setLiveStats(null);
+      return;
+    }
+
+    let cancelled = false;
+    let pollId: ReturnType<typeof setInterval> | null = null;
+
+    const load = async () => {
+      const res = await fetchStudentStatsRemote(studentDbId);
+      if (cancelled || !res?.success || !res.data) return;
+      const stats = res.data as LiveCodingStats;
+      setLiveStats(stats);
+
+      const hasPending =
+        stats.githubStatus === 'PENDING' ||
+        stats.leetcodeStatus === 'PENDING' ||
+        stats.codeforcesStatus === 'PENDING';
+
+      if (!hasPending && pollId) {
+        clearInterval(pollId);
+        pollId = null;
+      }
+    };
+
+    void load();
+    pollId = setInterval(() => void load(), 5000);
+
+    return () => {
+      cancelled = true;
+      if (pollId) clearInterval(pollId);
+    };
+  }, [source, studentDbId, student.githubHandle, student.leetcodeHandle, student.codeforcesHandle]);
 
   const cgpa = latestCgpa(student);
   const backlogs = totalBacklogs(student);
-  const gh = githubDays(student);
-  const lc = leetcodeDays(student);
-  const ghStats = activityStats(gh);
-  const lcStats = activityStats(lc);
+  const hasLiveGhCalendar = Array.isArray(liveStats?.githubCalendar) && liveStats.githubCalendar.length > 0;
+  const hasLiveLcCalendar = Boolean(liveStats?.leetcodeCalendar && Object.keys(liveStats.leetcodeCalendar).length > 0);
+
+  const gh = useMemo<Day[]>(() => {
+    if (hasLiveGhCalendar && liveStats?.githubCalendar) {
+      return githubCalendarToDays(liveStats.githubCalendar);
+    }
+    return liveStats ? [] : githubDays(student);
+  }, [hasLiveGhCalendar, liveStats, student]);
+
+  const lc = useMemo<Day[]>(() => {
+    if (hasLiveLcCalendar && liveStats?.leetcodeCalendar) {
+      return leetcodeCalendarToDays(liveStats.leetcodeCalendar);
+    }
+    return liveStats ? [] : leetcodeDays(student);
+  }, [hasLiveLcCalendar, liveStats, student]);
+
+  const ghStats = useMemo(() => activityStats(gh), [gh]);
+  const lcStats = useMemo(() => activityStats(lc), [lc]);
   const approved = student.badges.filter((b) => b.status === 'APPROVED');
   const verifiedSems = student.academics.filter((a) => a.auditStatus === 'VERIFIED').length;
+
+  const ghTotalDisplay = liveStats
+    ? (liveStats.githubContributions ?? 0)
+    : (student.codingStats?.github?.totalContributions ?? 0);
+  const ghLastSyncText = liveStats
+    ? (liveStats.githubLastSyncedAt ? formatDateTime(liveStats.githubLastSyncedAt) : syncStatusLabel(liveStats.githubStatus))
+    : formatDateTime(student.lastStatsSync);
+  const lcLastSyncText = liveStats
+    ? (liveStats.leetcodeLastSyncedAt ? formatDateTime(liveStats.leetcodeLastSyncedAt) : syncStatusLabel(liveStats.leetcodeStatus))
+    : formatDateTime(student.lastStatsSync);
+  const cfHandleDisplay = liveStats?.codeforcesUsername || student.codeforcesHandle;
 
   const handleCopyEmail = async () => {
     try {
@@ -235,7 +308,7 @@ export default function OverviewPage() {
             <Stat
               label="Coding Streak"
               value={`${Math.max(ghStats.current, lcStats.current)}d`}
-              sub={`Longest ${Math.max(ghStats.longest, lcStats.longest)}d`}
+              sub={`Longest ${Math.max(ghStats.longest, lcStats.longest)}d · GH ${ghStats.current}d · LC ${lcStats.current}d`}
               icon={<Flame className="h-4 w-4" />}
               tone="warn"
             />
@@ -291,11 +364,25 @@ export default function OverviewPage() {
               <div className="flex items-center gap-3">
                 <GithubIcon className="h-4 w-4 text-[#58a6ff] shrink-0" />
                 <div>
-                  <h3 className="text-sm font-bold text-white leading-tight">
-                    {student.codingStats?.github?.totalContributions ?? 0} contributions in the last year
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-bold text-white leading-tight">
+                      {ghTotalDisplay} contributions in the last year
+                    </h3>
+                    {liveStats && (
+                      <span
+                        className={cn(
+                          'inline-flex items-center rounded-full border px-2 py-[1px] text-[10px] font-bold',
+                          syncPillClasses(liveStats.githubStatus),
+                        )}
+                      >
+                        {syncStatusLabel(liveStats.githubStatus)}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-white/45 mt-0.5">
-                    Synced nightly via KIET TPO · Last: {formatDateTime(student.lastStatsSync)}
+                    {liveStats
+                      ? `${liveStats.githubCommits ?? 0} commits · ${liveStats.githubPrs ?? 0} PRs · ${liveStats.githubRepos ?? 0} public repos · Last: ${ghLastSyncText}`
+                      : `Synced nightly via KIET TPO · Last: ${ghLastSyncText}`}
                   </p>
                 </div>
               </div>
@@ -309,21 +396,39 @@ export default function OverviewPage() {
                   <Heatmap days={gh} tone="github" unit="contributions" />
                 </div>
                 <div className="flex items-center justify-between rounded-lg border border-white/[0.09] bg-white/[0.04] px-4 py-2 text-xs">
-                  <span className="text-white/55 truncate">
-                    <span className="font-semibold text-white/80">Latest commit: </span>
-                    {student.codingStats?.github?.latestActivity}
+                  <span className={cn('truncate', liveStats?.githubError ? 'text-[#f85149]' : 'text-white/55')}>
+                    <span className="font-semibold text-white/80">
+                      {liveStats?.githubError ? 'Last sync error: ' : liveStats ? 'Live sync summary: ' : 'Latest commit: '}
+                    </span>
+                    {liveStats?.githubError
+                      ? liveStats.githubError
+                      : liveStats
+                        ? `${ghStats.active} active days · ${liveStats.githubCommits ?? 0} commits · ${liveStats.githubPrs ?? 0} PRs · ${liveStats.githubRepos ?? 0} repos`
+                        : student.codingStats?.github?.latestActivity}
                   </span>
                   <span className="ml-3 shrink-0 text-[10px] font-mono font-bold text-[#58a6ff] bg-[#58a6ff]/10 border border-[#58a6ff]/25 px-2 py-0.5 rounded">
-                    main
+                    {liveStats?.githubUsername ? `@${liveStats.githubUsername}` : 'main'}
                   </span>
                 </div>
               </>
             ) : (
               <EmptyState
                 icon={<Activity className="h-5 w-5" />}
-                title="No GitHub sync yet"
-                body="Link your GitHub username in Settings — commits sync nightly via campus webhook."
-                action={<Link href="/settings" className="text-xs font-bold text-[#58a6ff] hover:underline">Connect GitHub</Link>}
+                title={
+                  liveStats?.githubStatus === 'PENDING'
+                    ? 'Syncing GitHub activity…'
+                    : liveStats?.githubStatus === 'FAILED'
+                      ? 'GitHub sync failed'
+                      : 'No GitHub sync yet'
+                }
+                body={
+                  liveStats?.githubError
+                    ? liveStats.githubError
+                    : liveStats
+                      ? `Live GitHub count: ${liveStats.githubContributions ?? 0} contributions. Daily calendar will appear once synced.`
+                      : 'Link your GitHub username in Settings — commits sync nightly via campus webhook.'
+                }
+                action={<Link href="/settings" className="text-xs font-bold text-[#58a6ff] hover:underline">Manage GitHub</Link>}
               />
             )}
           </section>
@@ -339,11 +444,27 @@ export default function OverviewPage() {
               <div className="flex items-center gap-3">
                 <Code2 className="h-4 w-4 text-[#ffa116] shrink-0" />
                 <div>
-                  <h3 className="text-sm font-bold text-white leading-tight">
-                    LeetCode — {lcStats.active} active practice days
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-bold text-white leading-tight">
+                      {liveStats
+                        ? `LeetCode — ${liveStats.leetcodeSolved ?? 0} solved · ${lcStats.active} active days`
+                        : `LeetCode — ${lcStats.active} active practice days`}
+                    </h3>
+                    {liveStats && (
+                      <span
+                        className={cn(
+                          'inline-flex items-center rounded-full border px-2 py-[1px] text-[10px] font-bold',
+                          syncPillClasses(liveStats.leetcodeStatus),
+                        )}
+                      >
+                        {syncStatusLabel(liveStats.leetcodeStatus)}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-white/45 mt-0.5">
-                    Current streak: {lcStats.current}d · Longest: {lcStats.longest}d
+                    {liveStats
+                      ? `Easy ${liveStats.leetcodeEasy ?? 0} · Med ${liveStats.leetcodeMedium ?? 0} · Hard ${liveStats.leetcodeHard ?? 0} · Streak ${lcStats.current}d (Longest ${lcStats.longest}d) · Last: ${lcLastSyncText}`
+                      : `Current streak: ${lcStats.current}d · Longest: ${lcStats.longest}d`}
                   </p>
                 </div>
               </div>
@@ -364,22 +485,69 @@ export default function OverviewPage() {
                   <Heatmap days={lc} tone="leetcode" unit="submissions" />
                 </div>
                 <div className="flex items-center justify-between rounded-lg border border-white/[0.09] bg-white/[0.04] px-4 py-2 text-xs">
-                  <span className="text-white/55 truncate">
-                    <span className="font-semibold text-white/80">Recent solution: </span>
-                    {student.codingStats?.leetcode?.latestActivity}
+                  <span className={cn('truncate', liveStats?.leetcodeError ? 'text-[#f85149]' : 'text-white/55')}>
+                    <span className="font-semibold text-white/80">
+                      {liveStats?.leetcodeError ? 'Last sync error: ' : liveStats ? 'Difficulty split: ' : 'Recent solution: '}
+                    </span>
+                    {liveStats?.leetcodeError
+                      ? liveStats.leetcodeError
+                      : liveStats
+                        ? `Easy ${liveStats.leetcodeEasy ?? 0} · Medium ${liveStats.leetcodeMedium ?? 0} · Hard ${liveStats.leetcodeHard ?? 0}${(liveStats.leetcodeRating ?? 0) > 0 ? ` · Contest Rating ${liveStats.leetcodeRating}` : ''}`
+                        : student.codingStats?.leetcode?.latestActivity}
                   </span>
                   <span className="ml-3 shrink-0 text-[10px] font-mono font-bold text-[#ffa116] bg-[#ffa116]/10 border border-[#ffa116]/25 px-2 py-0.5 rounded">
-                    Accepted
+                    {liveStats ? syncStatusLabel(liveStats.leetcodeStatus) : 'Accepted'}
                   </span>
                 </div>
               </>
             ) : (
               <EmptyState
                 icon={<Code2 className="h-5 w-5" />}
-                title="No LeetCode profile linked"
-                body="Connect your LeetCode handle in Settings to showcase DSA consistency."
-                action={<Link href="/settings" className="text-xs font-bold text-[#58a6ff] hover:underline">Connect LeetCode</Link>}
+                title={
+                  liveStats?.leetcodeStatus === 'PENDING'
+                    ? 'Syncing LeetCode activity…'
+                    : liveStats?.leetcodeStatus === 'FAILED'
+                      ? 'LeetCode sync failed'
+                      : 'No LeetCode profile linked'
+                }
+                body={
+                  liveStats?.leetcodeError
+                    ? liveStats.leetcodeError
+                    : liveStats
+                      ? `Live LeetCode count: ${liveStats.leetcodeSolved ?? 0} solved. Daily calendar will appear once synced.`
+                      : 'Connect your LeetCode handle in Settings to showcase DSA consistency.'
+                }
+                action={<Link href="/settings" className="text-xs font-bold text-[#58a6ff] hover:underline">Manage LeetCode</Link>}
               />
+            )}
+
+            {liveStats && cfHandleDisplay && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-2.5 text-xs">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <Trophy className="h-3.5 w-3.5 text-[#58a6ff] shrink-0" />
+                  <span className="font-semibold text-white/85">Codeforces</span>
+                  <a
+                    href={`https://codeforces.com/profile/${cfHandleDisplay}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono text-[#58a6ff] hover:underline"
+                  >
+                    @{cfHandleDisplay}
+                  </a>
+                  <span className="text-white/25">·</span>
+                  <span className="text-white/55">
+                    Rating {liveStats.codeforcesRating ?? 0} ({liveStats.codeforcesRank || 'unrated'}) · Max {liveStats.codeforcesMaxRating ?? 0} · {liveStats.codeforcesSolved ?? 0} solved
+                  </span>
+                </div>
+                <span
+                  className={cn(
+                    'inline-flex items-center rounded-full border px-2 py-[1px] text-[10px] font-bold shrink-0',
+                    syncPillClasses(liveStats.codeforcesStatus),
+                  )}
+                >
+                  {syncStatusLabel(liveStats.codeforcesStatus)}
+                </span>
+              </div>
             )}
           </section>
 

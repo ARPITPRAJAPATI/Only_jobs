@@ -12,6 +12,7 @@ import {
   Briefcase,
   GraduationCap,
   Users,
+  Trophy,
   PhoneCall,
   Bell,
   Search,
@@ -187,6 +188,13 @@ export function FeedNavbar() {
     },
     {
       id: '6',
+      label: 'Rankings',
+      href: '/rankings',
+      isActive: pathname.startsWith('/rankings'),
+      icon: Trophy,
+    },
+    {
+      id: '7',
       label: 'Contact',
       href: '/contact',
       isActive: pathname.startsWith('/contact'),
@@ -201,6 +209,7 @@ export function FeedNavbar() {
     { title: 'Campus Community Feed & Notices', href: '/feed', category: 'Announcements', icon: Home },
     { title: 'Class Academics, SGPA & Audits', href: '/academics', category: 'Class Records', icon: GraduationCap },
     { title: 'KIET Alumni Mentorship Directory', href: '/alumni', category: 'Alumni Network', icon: Users },
+    { title: 'Campus Leaderboard & Student Rankings', href: '/rankings', category: 'Rankings', icon: Trophy },
     { title: 'TPO Helpline & Contact Support', href: '/contact', category: 'Campus Helpdesk', icon: PhoneCall },
     { title: 'Student Identity Portfolio', href: '/profile', category: 'Verified Profile', icon: ShieldCheck },
   ].filter(
@@ -301,7 +310,7 @@ export function FeedNavbar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'h-8 px-2.5 xl:px-3 rounded-md flex items-center gap-1.5 text-[12.5px] font-semibold transition-all whitespace-nowrap',
+                  'h-8 px-2 xl:px-2.5 rounded-md flex items-center gap-1.5 text-[12.5px] font-semibold transition-all whitespace-nowrap',
                   item.isActive
                     ? 'bg-surface2 text-ink font-bold border border-line shadow-2xs'
                     : 'text-muted hover:bg-surface2 hover:text-ink'
@@ -450,7 +459,7 @@ export function FeedNavbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-line bg-surface px-4 py-3 space-y-1 animate-fade-in shadow-md max-h-[85vh] overflow-y-auto">
           <div className="px-2 py-1 text-[10.5px] font-bold uppercase tracking-wider text-muted">
-            Campus Navigation (1–7)
+            Campus Navigation (1–8)
           </div>
 
           {navItems.map((item) => {
@@ -493,7 +502,7 @@ export function FeedNavbar() {
                   notifOpen && 'text-ink -rotate-12 scale-110'
                 )}
               />
-              <span>7. Notifications</span>
+              <span>8. Notifications</span>
             </div>
             {pendingBadges > 0 && (
               <span className="text-[10px] font-bold bg-[#cf222e] text-white px-2 py-0.5 rounded-full leading-none">

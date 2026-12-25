@@ -106,6 +106,7 @@ model Student {
     certifications  Certification[]
     badges          StudentBadge[]
     jobApplications JobApplication[]
+    stats           StudentStats?
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
@@ -506,4 +507,100 @@ model Course {
     @@index([category])
     @@index([slug])
     @@index([isPublished])
+}
+
+// ============================================================================
+// 8. STUDENT CODING STATS & DAILY LEADERBOARD
+// ============================================================================
+
+enum SyncStatus {
+    IDLE
+    PENDING
+    SYNCED
+    FAILED
+}
+
+model StudentStats {
+    id        String  @id @default(uuid())
+    studentId String  @unique
+    student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+    // Academic cache (ONLY verified AcademicRecord rows count toward rank)
+    cachedCgpa         Float   @default(0)
+    isAcademicVerified Boolean @default(false)
+    activeBacklogs     Int     @default(0)
+
+    // GitHub (Official GraphQL API — 1-year contribution calendar)
+    githubUsername     String?
+    githubContributions Int       @default(0)
+    githubCommits      Int        @default(0)
+    githubPrs          Int        @default(0)
+    githubIssues       Int        @default(0)
+    githubRepos        Int        @default(0)
+    githubFollowers    Int        @default(0)
+    githubCalendar     Json?
+    githubStatus       SyncStatus @default(IDLE)
+    githubLastSyncedAt DateTime?
+    githubError        String?
+
+    // LeetCode (GraphQL endpoint — throttled single-worker queue)
+    leetcodeUsername     String?
+    leetcodeSolved       Int        @default(0)
+    leetcodeEasy         Int        @default(0)
+    leetcodeMedium       Int        @default(0)
+    leetcodeHard         Int        @default(0)
+    leetcodeRating       Int        @default(0)
+    leetcodeContests     Int        @default(0)
+    leetcodeGlobalRank   Int?
+    leetcodeCalendar     Json?
+    leetcodeStatus       SyncStatus @default(IDLE)
+    leetcodeLastSyncedAt DateTime?
+    leetcodeError        String?
+
+    // Codeforces (Official REST API — user.info batched + user.status solved count)
+    codeforcesUsername     String?
+    codeforcesRating       Int        @default(0)
+    codeforcesMaxRating    Int        @default(0)
+    codeforcesRank         String?
+    codeforcesSolved       Int        @default(0)
+    codeforcesStatus       SyncStatus @default(IDLE)
+    codeforcesLastSyncedAt DateTime?
+    codeforcesError        String?
+
+    // Social count placeholder (wired when Follow model is added)
+    followersCount Int @default(0)
+
+    // Normalized 0–100 score components (recomputed nightly at ~7:45 AM IST)
+    overallScore    Float @default(0)
+    academicScore   Float @default(0)
+    leetcodeScore   Float @default(0)
+    githubScore     Float @default(0)
+    codeforcesScore Float @default(0)
+    followersScore  Float @default(0)
+
+    // Frozen daily global rank snapshots (used for ↑ / ↓ delta badges)
+    overallRank          Int?
+    previousOverallRank  Int?
+    academicRank         Int?
+    previousAcademicRank Int?
+    leetcodeRank         Int?
+    previousLeetcodeRank Int?
+    githubRank           Int?
+    previousGithubRank   Int?
+    codingRank           Int?
+    previousCodingRank   Int?
+    lastRankedAt         DateTime?
+
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@index([overallScore])
+    @@index([overallRank])
+    @@index([cachedCgpa])
+    @@index([leetcodeSolved])
+    @@index([githubContributions])
+    @@index([codeforcesRating])
+    @@index([githubStatus])
+    @@index([leetcodeStatus])
+    @@index([codeforcesStatus])
 }

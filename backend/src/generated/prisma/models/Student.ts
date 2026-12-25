@@ -291,6 +291,7 @@ export type StudentWhereInput = {
   certifications?: Prisma.CertificationListRelationFilter
   badges?: Prisma.StudentBadgeListRelationFilter
   jobApplications?: Prisma.JobApplicationListRelationFilter
+  stats?: Prisma.XOR<Prisma.StudentStatsNullableScalarRelationFilter, Prisma.StudentStatsWhereInput> | null
 }
 
 export type StudentOrderByWithRelationInput = {
@@ -314,6 +315,7 @@ export type StudentOrderByWithRelationInput = {
   certifications?: Prisma.CertificationOrderByRelationAggregateInput
   badges?: Prisma.StudentBadgeOrderByRelationAggregateInput
   jobApplications?: Prisma.JobApplicationOrderByRelationAggregateInput
+  stats?: Prisma.StudentStatsOrderByWithRelationInput
 }
 
 export type StudentWhereUniqueInput = Prisma.AtLeast<{
@@ -340,6 +342,7 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   certifications?: Prisma.CertificationListRelationFilter
   badges?: Prisma.StudentBadgeListRelationFilter
   jobApplications?: Prisma.JobApplicationListRelationFilter
+  stats?: Prisma.XOR<Prisma.StudentStatsNullableScalarRelationFilter, Prisma.StudentStatsWhereInput> | null
 }, "id" | "email" | "rollNumber" | "libraryId" | "userId">
 
 export type StudentOrderByWithAggregationInput = {
@@ -402,6 +405,7 @@ export type StudentCreateInput = {
   certifications?: Prisma.CertificationCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateInput = {
@@ -424,6 +428,7 @@ export type StudentUncheckedCreateInput = {
   certifications?: Prisma.CertificationUncheckedCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeUncheckedCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationUncheckedCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsUncheckedCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUpdateInput = {
@@ -446,6 +451,7 @@ export type StudentUpdateInput = {
   certifications?: Prisma.CertificationUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateInput = {
@@ -468,6 +474,7 @@ export type StudentUncheckedUpdateInput = {
   certifications?: Prisma.CertificationUncheckedUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUncheckedUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUncheckedUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUncheckedUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentCreateManyInput = {
@@ -717,6 +724,20 @@ export type StudentUpdateOneRequiredWithoutJobApplicationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutJobApplicationsInput, Prisma.StudentUpdateWithoutJobApplicationsInput>, Prisma.StudentUncheckedUpdateWithoutJobApplicationsInput>
 }
 
+export type StudentCreateNestedOneWithoutStatsInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutStatsInput, Prisma.StudentUncheckedCreateWithoutStatsInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutStatsInput
+  connect?: Prisma.StudentWhereUniqueInput
+}
+
+export type StudentUpdateOneRequiredWithoutStatsNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutStatsInput, Prisma.StudentUncheckedCreateWithoutStatsInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutStatsInput
+  upsert?: Prisma.StudentUpsertWithoutStatsInput
+  connect?: Prisma.StudentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutStatsInput, Prisma.StudentUpdateWithoutStatsInput>, Prisma.StudentUncheckedUpdateWithoutStatsInput>
+}
+
 export type StudentCreateWithoutUserInput = {
   id?: string
   name: string
@@ -736,6 +757,7 @@ export type StudentCreateWithoutUserInput = {
   certifications?: Prisma.CertificationCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutUserInput = {
@@ -757,6 +779,7 @@ export type StudentUncheckedCreateWithoutUserInput = {
   certifications?: Prisma.CertificationUncheckedCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeUncheckedCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationUncheckedCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsUncheckedCreateNestedOneWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutUserInput = {
@@ -794,6 +817,7 @@ export type StudentUpdateWithoutUserInput = {
   certifications?: Prisma.CertificationUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutUserInput = {
@@ -815,6 +839,7 @@ export type StudentUncheckedUpdateWithoutUserInput = {
   certifications?: Prisma.CertificationUncheckedUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUncheckedUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUncheckedUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUncheckedUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutStudentProfileInput = {
@@ -836,6 +861,7 @@ export type StudentCreateWithoutStudentProfileInput = {
   certifications?: Prisma.CertificationCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutStudentProfileInput = {
@@ -857,6 +883,7 @@ export type StudentUncheckedCreateWithoutStudentProfileInput = {
   certifications?: Prisma.CertificationUncheckedCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeUncheckedCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationUncheckedCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsUncheckedCreateNestedOneWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutStudentProfileInput = {
@@ -894,6 +921,7 @@ export type StudentUpdateWithoutStudentProfileInput = {
   certifications?: Prisma.CertificationUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutStudentProfileInput = {
@@ -915,6 +943,7 @@ export type StudentUncheckedUpdateWithoutStudentProfileInput = {
   certifications?: Prisma.CertificationUncheckedUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUncheckedUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUncheckedUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUncheckedUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutAcademicRecordsInput = {
@@ -936,6 +965,7 @@ export type StudentCreateWithoutAcademicRecordsInput = {
   certifications?: Prisma.CertificationCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutAcademicRecordsInput = {
@@ -957,6 +987,7 @@ export type StudentUncheckedCreateWithoutAcademicRecordsInput = {
   certifications?: Prisma.CertificationUncheckedCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeUncheckedCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationUncheckedCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsUncheckedCreateNestedOneWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutAcademicRecordsInput = {
@@ -994,6 +1025,7 @@ export type StudentUpdateWithoutAcademicRecordsInput = {
   certifications?: Prisma.CertificationUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutAcademicRecordsInput = {
@@ -1015,6 +1047,7 @@ export type StudentUncheckedUpdateWithoutAcademicRecordsInput = {
   certifications?: Prisma.CertificationUncheckedUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUncheckedUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUncheckedUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUncheckedUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutProjectsInput = {
@@ -1036,6 +1069,7 @@ export type StudentCreateWithoutProjectsInput = {
   certifications?: Prisma.CertificationCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutProjectsInput = {
@@ -1057,6 +1091,7 @@ export type StudentUncheckedCreateWithoutProjectsInput = {
   certifications?: Prisma.CertificationUncheckedCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeUncheckedCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationUncheckedCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsUncheckedCreateNestedOneWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutProjectsInput = {
@@ -1094,6 +1129,7 @@ export type StudentUpdateWithoutProjectsInput = {
   certifications?: Prisma.CertificationUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutProjectsInput = {
@@ -1115,6 +1151,7 @@ export type StudentUncheckedUpdateWithoutProjectsInput = {
   certifications?: Prisma.CertificationUncheckedUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUncheckedUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUncheckedUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUncheckedUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutCertificationsInput = {
@@ -1136,6 +1173,7 @@ export type StudentCreateWithoutCertificationsInput = {
   projects?: Prisma.ProjectCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutCertificationsInput = {
@@ -1157,6 +1195,7 @@ export type StudentUncheckedCreateWithoutCertificationsInput = {
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeUncheckedCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationUncheckedCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsUncheckedCreateNestedOneWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutCertificationsInput = {
@@ -1194,6 +1233,7 @@ export type StudentUpdateWithoutCertificationsInput = {
   projects?: Prisma.ProjectUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutCertificationsInput = {
@@ -1215,6 +1255,7 @@ export type StudentUncheckedUpdateWithoutCertificationsInput = {
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUncheckedUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUncheckedUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUncheckedUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutBadgesInput = {
@@ -1236,6 +1277,7 @@ export type StudentCreateWithoutBadgesInput = {
   projects?: Prisma.ProjectCreateNestedManyWithoutStudentInput
   certifications?: Prisma.CertificationCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutBadgesInput = {
@@ -1257,6 +1299,7 @@ export type StudentUncheckedCreateWithoutBadgesInput = {
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutStudentInput
   certifications?: Prisma.CertificationUncheckedCreateNestedManyWithoutStudentInput
   jobApplications?: Prisma.JobApplicationUncheckedCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsUncheckedCreateNestedOneWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutBadgesInput = {
@@ -1294,6 +1337,7 @@ export type StudentUpdateWithoutBadgesInput = {
   projects?: Prisma.ProjectUpdateManyWithoutStudentNestedInput
   certifications?: Prisma.CertificationUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutBadgesInput = {
@@ -1315,6 +1359,7 @@ export type StudentUncheckedUpdateWithoutBadgesInput = {
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutStudentNestedInput
   certifications?: Prisma.CertificationUncheckedUpdateManyWithoutStudentNestedInput
   jobApplications?: Prisma.JobApplicationUncheckedUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUncheckedUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutJobApplicationsInput = {
@@ -1336,6 +1381,7 @@ export type StudentCreateWithoutJobApplicationsInput = {
   projects?: Prisma.ProjectCreateNestedManyWithoutStudentInput
   certifications?: Prisma.CertificationCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutJobApplicationsInput = {
@@ -1357,6 +1403,7 @@ export type StudentUncheckedCreateWithoutJobApplicationsInput = {
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutStudentInput
   certifications?: Prisma.CertificationUncheckedCreateNestedManyWithoutStudentInput
   badges?: Prisma.StudentBadgeUncheckedCreateNestedManyWithoutStudentInput
+  stats?: Prisma.StudentStatsUncheckedCreateNestedOneWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutJobApplicationsInput = {
@@ -1394,6 +1441,7 @@ export type StudentUpdateWithoutJobApplicationsInput = {
   projects?: Prisma.ProjectUpdateManyWithoutStudentNestedInput
   certifications?: Prisma.CertificationUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUpdateOneWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutJobApplicationsInput = {
@@ -1415,6 +1463,111 @@ export type StudentUncheckedUpdateWithoutJobApplicationsInput = {
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutStudentNestedInput
   certifications?: Prisma.CertificationUncheckedUpdateManyWithoutStudentNestedInput
   badges?: Prisma.StudentBadgeUncheckedUpdateManyWithoutStudentNestedInput
+  stats?: Prisma.StudentStatsUncheckedUpdateOneWithoutStudentNestedInput
+}
+
+export type StudentCreateWithoutStatsInput = {
+  id?: string
+  name: string
+  email: string
+  collegeName: string
+  rollNumber: string
+  libraryId?: string | null
+  course: string
+  branch: string
+  batch: number
+  currentSemester?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user?: Prisma.UserCreateNestedOneWithoutStudentInput
+  studentProfile?: Prisma.StudentProfileCreateNestedOneWithoutStudentInput
+  academicRecords?: Prisma.AcademicRecordCreateNestedManyWithoutStudentInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutStudentInput
+  certifications?: Prisma.CertificationCreateNestedManyWithoutStudentInput
+  badges?: Prisma.StudentBadgeCreateNestedManyWithoutStudentInput
+  jobApplications?: Prisma.JobApplicationCreateNestedManyWithoutStudentInput
+}
+
+export type StudentUncheckedCreateWithoutStatsInput = {
+  id?: string
+  name: string
+  email: string
+  collegeName: string
+  rollNumber: string
+  libraryId?: string | null
+  course: string
+  branch: string
+  batch: number
+  currentSemester?: number | null
+  userId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedCreateNestedOneWithoutStudentInput
+  academicRecords?: Prisma.AcademicRecordUncheckedCreateNestedManyWithoutStudentInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutStudentInput
+  certifications?: Prisma.CertificationUncheckedCreateNestedManyWithoutStudentInput
+  badges?: Prisma.StudentBadgeUncheckedCreateNestedManyWithoutStudentInput
+  jobApplications?: Prisma.JobApplicationUncheckedCreateNestedManyWithoutStudentInput
+}
+
+export type StudentCreateOrConnectWithoutStatsInput = {
+  where: Prisma.StudentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentCreateWithoutStatsInput, Prisma.StudentUncheckedCreateWithoutStatsInput>
+}
+
+export type StudentUpsertWithoutStatsInput = {
+  update: Prisma.XOR<Prisma.StudentUpdateWithoutStatsInput, Prisma.StudentUncheckedUpdateWithoutStatsInput>
+  create: Prisma.XOR<Prisma.StudentCreateWithoutStatsInput, Prisma.StudentUncheckedCreateWithoutStatsInput>
+  where?: Prisma.StudentWhereInput
+}
+
+export type StudentUpdateToOneWithWhereWithoutStatsInput = {
+  where?: Prisma.StudentWhereInput
+  data: Prisma.XOR<Prisma.StudentUpdateWithoutStatsInput, Prisma.StudentUncheckedUpdateWithoutStatsInput>
+}
+
+export type StudentUpdateWithoutStatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  collegeName?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  libraryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  course?: Prisma.StringFieldUpdateOperationsInput | string
+  branch?: Prisma.StringFieldUpdateOperationsInput | string
+  batch?: Prisma.IntFieldUpdateOperationsInput | number
+  currentSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneWithoutStudentNestedInput
+  studentProfile?: Prisma.StudentProfileUpdateOneWithoutStudentNestedInput
+  academicRecords?: Prisma.AcademicRecordUpdateManyWithoutStudentNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutStudentNestedInput
+  certifications?: Prisma.CertificationUpdateManyWithoutStudentNestedInput
+  badges?: Prisma.StudentBadgeUpdateManyWithoutStudentNestedInput
+  jobApplications?: Prisma.JobApplicationUpdateManyWithoutStudentNestedInput
+}
+
+export type StudentUncheckedUpdateWithoutStatsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  collegeName?: Prisma.StringFieldUpdateOperationsInput | string
+  rollNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  libraryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  course?: Prisma.StringFieldUpdateOperationsInput | string
+  branch?: Prisma.StringFieldUpdateOperationsInput | string
+  batch?: Prisma.IntFieldUpdateOperationsInput | number
+  currentSemester?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  studentProfile?: Prisma.StudentProfileUncheckedUpdateOneWithoutStudentNestedInput
+  academicRecords?: Prisma.AcademicRecordUncheckedUpdateManyWithoutStudentNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutStudentNestedInput
+  certifications?: Prisma.CertificationUncheckedUpdateManyWithoutStudentNestedInput
+  badges?: Prisma.StudentBadgeUncheckedUpdateManyWithoutStudentNestedInput
+  jobApplications?: Prisma.JobApplicationUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 
@@ -1505,6 +1658,7 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   certifications?: boolean | Prisma.Student$certificationsArgs<ExtArgs>
   badges?: boolean | Prisma.Student$badgesArgs<ExtArgs>
   jobApplications?: boolean | Prisma.Student$jobApplicationsArgs<ExtArgs>
+  stats?: boolean | Prisma.Student$statsArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["student"]>
 
@@ -1567,6 +1721,7 @@ export type StudentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   certifications?: boolean | Prisma.Student$certificationsArgs<ExtArgs>
   badges?: boolean | Prisma.Student$badgesArgs<ExtArgs>
   jobApplications?: boolean | Prisma.Student$jobApplicationsArgs<ExtArgs>
+  stats?: boolean | Prisma.Student$statsArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StudentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1586,6 +1741,7 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     certifications: Prisma.$CertificationPayload<ExtArgs>[]
     badges: Prisma.$StudentBadgePayload<ExtArgs>[]
     jobApplications: Prisma.$JobApplicationPayload<ExtArgs>[]
+    stats: Prisma.$StudentStatsPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2002,6 +2158,7 @@ export interface Prisma__StudentClient<T, Null = never, ExtArgs extends runtime.
   certifications<T extends Prisma.Student$certificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$certificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   badges<T extends Prisma.Student$badgesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$badgesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StudentBadgePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   jobApplications<T extends Prisma.Student$jobApplicationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$jobApplicationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JobApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  stats<T extends Prisma.Student$statsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$statsArgs<ExtArgs>>): Prisma.Prisma__StudentStatsClient<runtime.Types.Result.GetResult<Prisma.$StudentStatsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2600,6 +2757,25 @@ export type Student$jobApplicationsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.JobApplicationScalarFieldEnum | Prisma.JobApplicationScalarFieldEnum[]
+}
+
+/**
+ * Student.stats
+ */
+export type Student$statsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StudentStats
+   */
+  select?: Prisma.StudentStatsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StudentStats
+   */
+  omit?: Prisma.StudentStatsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudentStatsInclude<ExtArgs> | null
+  where?: Prisma.StudentStatsWhereInput
 }
 
 /**

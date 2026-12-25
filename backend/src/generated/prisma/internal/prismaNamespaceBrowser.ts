@@ -69,7 +69,9 @@ export const ModelName = {
   JobDrive: 'JobDrive',
   OffCampusJob: 'OffCampusJob',
   JobApplication: 'JobApplication',
-  RawJobPosting: 'RawJobPosting'
+  RawJobPosting: 'RawJobPosting',
+  Course: 'Course',
+  StudentStats: 'StudentStats'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -410,6 +412,89 @@ export const RawJobPostingScalarFieldEnum = {
 export type RawJobPostingScalarFieldEnum = (typeof RawJobPostingScalarFieldEnum)[keyof typeof RawJobPostingScalarFieldEnum]
 
 
+export const CourseScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  title: 'title',
+  category: 'category',
+  overview: 'overview',
+  thumbnailUrl: 'thumbnailUrl',
+  skills: 'skills',
+  isPublished: 'isPublished',
+  rating: 'rating',
+  reviewCount: 'reviewCount',
+  lessonsCount: 'lessonsCount',
+  studentsCount: 'studentsCount',
+  labHours: 'labHours',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof CourseScalarFieldEnum]
+
+
+export const StudentStatsScalarFieldEnum = {
+  id: 'id',
+  studentId: 'studentId',
+  cachedCgpa: 'cachedCgpa',
+  isAcademicVerified: 'isAcademicVerified',
+  activeBacklogs: 'activeBacklogs',
+  githubUsername: 'githubUsername',
+  githubContributions: 'githubContributions',
+  githubCommits: 'githubCommits',
+  githubPrs: 'githubPrs',
+  githubIssues: 'githubIssues',
+  githubRepos: 'githubRepos',
+  githubFollowers: 'githubFollowers',
+  githubCalendar: 'githubCalendar',
+  githubStatus: 'githubStatus',
+  githubLastSyncedAt: 'githubLastSyncedAt',
+  githubError: 'githubError',
+  leetcodeUsername: 'leetcodeUsername',
+  leetcodeSolved: 'leetcodeSolved',
+  leetcodeEasy: 'leetcodeEasy',
+  leetcodeMedium: 'leetcodeMedium',
+  leetcodeHard: 'leetcodeHard',
+  leetcodeRating: 'leetcodeRating',
+  leetcodeContests: 'leetcodeContests',
+  leetcodeGlobalRank: 'leetcodeGlobalRank',
+  leetcodeCalendar: 'leetcodeCalendar',
+  leetcodeStatus: 'leetcodeStatus',
+  leetcodeLastSyncedAt: 'leetcodeLastSyncedAt',
+  leetcodeError: 'leetcodeError',
+  codeforcesUsername: 'codeforcesUsername',
+  codeforcesRating: 'codeforcesRating',
+  codeforcesMaxRating: 'codeforcesMaxRating',
+  codeforcesRank: 'codeforcesRank',
+  codeforcesSolved: 'codeforcesSolved',
+  codeforcesStatus: 'codeforcesStatus',
+  codeforcesLastSyncedAt: 'codeforcesLastSyncedAt',
+  codeforcesError: 'codeforcesError',
+  followersCount: 'followersCount',
+  overallScore: 'overallScore',
+  academicScore: 'academicScore',
+  leetcodeScore: 'leetcodeScore',
+  githubScore: 'githubScore',
+  codeforcesScore: 'codeforcesScore',
+  followersScore: 'followersScore',
+  overallRank: 'overallRank',
+  previousOverallRank: 'previousOverallRank',
+  academicRank: 'academicRank',
+  previousAcademicRank: 'previousAcademicRank',
+  leetcodeRank: 'leetcodeRank',
+  previousLeetcodeRank: 'previousLeetcodeRank',
+  githubRank: 'githubRank',
+  previousGithubRank: 'previousGithubRank',
+  codingRank: 'codingRank',
+  previousCodingRank: 'previousCodingRank',
+  lastRankedAt: 'lastRankedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StudentStatsScalarFieldEnum = (typeof StudentStatsScalarFieldEnum)[keyof typeof StudentStatsScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -423,6 +508,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {

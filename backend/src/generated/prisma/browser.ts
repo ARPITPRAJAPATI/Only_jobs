@@ -112,3 +112,13 @@ export type JobApplication = Prisma.JobApplicationModel
  * 
  */
 export type RawJobPosting = Prisma.RawJobPostingModel
+/**
+ * Model Course
+ * 
+ */
+export type Course = Prisma.CourseModel
+/**
+ * Model StudentStats
+ * 
+ */
+export type StudentStats = Prisma.StudentStatsModel

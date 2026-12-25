@@ -32,6 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     pathname.startsWith('/jobs') ||
     pathname.startsWith('/class') ||
     pathname.startsWith('/alumni') ||
+    pathname.startsWith('/rankings') ||
     pathname.startsWith('/contact') ||
     pathname.startsWith('/profile') ||
     pathname.startsWith('/projects') ||
