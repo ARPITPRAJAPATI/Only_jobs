@@ -19,4 +19,10 @@ export const env = {
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "1d",
     GITHUB_TOKEN: process.env.GITHUB_TOKEN || "",
     ENABLE_STATS_CRON: process.env.ENABLE_STATS_CRON !== "false",
+    ALERT_GMAIL_USER: process.env.ALERT_GMAIL_USER || "",
+    ALERT_GMAIL_APP_PASSWORD: process.env.ALERT_GMAIL_APP_PASSWORD || "",
+    ALERT_GMAIL_LABEL: process.env.ALERT_GMAIL_LABEL || "JobAlerts",
+    ENABLE_JOB_EMAIL_CRON: process.env.ENABLE_JOB_EMAIL_CRON !== "false",
+    ENABLE_ATS_CRON: process.env.ENABLE_ATS_CRON !== "false",
+    DAILY_OFFCAMPUS_JOB_LIMIT: Math.max(1, Number.parseInt(process.env.DAILY_OFFCAMPUS_JOB_LIMIT || "30", 10) || 30),
 };

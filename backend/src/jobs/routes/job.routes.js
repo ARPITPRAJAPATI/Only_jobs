@@ -15,6 +15,8 @@ import {
     getPendingRawJobs,
     publishCuratedJob,
     updateRawJobStatus,
+    syncJobEmails,
+    syncAtsJobs,
 } from "../controllers/job.controller.js";
 
 const router = Router();
@@ -66,5 +68,11 @@ router.post("/agent/publish", authenticateUser, authorizeRoles("ADMIN"), publish
 
 // 12. Update Raw Job Status (Reject / Fail / Retry)
 router.patch("/agent/raw/:id/status", authenticateUser, authorizeRoles("ADMIN"), updateRawJobStatus);
+
+// 13. Manual Gmail Job-Alert Sync Trigger (ADMIN only)
+router.post("/sync-emails", authenticateUser, authorizeRoles("ADMIN"), syncJobEmails);
+
+// 14. Manual ATS Board Sync Trigger — Greenhouse / Lever / Ashby (ADMIN only)
+router.post("/sync-ats", authenticateUser, authorizeRoles("ADMIN"), syncAtsJobs);
 
 export default router;

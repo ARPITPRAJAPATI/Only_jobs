@@ -37,6 +37,11 @@ export type OffCampusJobMinAggregateOutputType = {
   portalSource: string | null
   applyUrl: string | null
   isHot: boolean | null
+  department: string | null
+  workMode: string | null
+  experience: string | null
+  summary: string | null
+  description: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +59,11 @@ export type OffCampusJobMaxAggregateOutputType = {
   portalSource: string | null
   applyUrl: string | null
   isHot: boolean | null
+  department: string | null
+  workMode: string | null
+  experience: string | null
+  summary: string | null
+  description: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +82,12 @@ export type OffCampusJobCountAggregateOutputType = {
   portalSource: number
   applyUrl: number
   isHot: number
+  department: number
+  workMode: number
+  experience: number
+  summary: number
+  highlights: number
+  description: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -91,6 +107,11 @@ export type OffCampusJobMinAggregateInputType = {
   portalSource?: true
   applyUrl?: true
   isHot?: true
+  department?: true
+  workMode?: true
+  experience?: true
+  summary?: true
+  description?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -108,6 +129,11 @@ export type OffCampusJobMaxAggregateInputType = {
   portalSource?: true
   applyUrl?: true
   isHot?: true
+  department?: true
+  workMode?: true
+  experience?: true
+  summary?: true
+  description?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -126,6 +152,12 @@ export type OffCampusJobCountAggregateInputType = {
   portalSource?: true
   applyUrl?: true
   isHot?: true
+  department?: true
+  workMode?: true
+  experience?: true
+  summary?: true
+  highlights?: true
+  description?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -217,6 +249,12 @@ export type OffCampusJobGroupByOutputType = {
   portalSource: string
   applyUrl: string
   isHot: boolean
+  department: string | null
+  workMode: string | null
+  experience: string | null
+  summary: string | null
+  highlights: string[]
+  description: string | null
   createdAt: Date
   updatedAt: Date
   _count: OffCampusJobCountAggregateOutputType | null
@@ -256,6 +294,12 @@ export type OffCampusJobWhereInput = {
   portalSource?: Prisma.StringFilter<"OffCampusJob"> | string
   applyUrl?: Prisma.StringFilter<"OffCampusJob"> | string
   isHot?: Prisma.BoolFilter<"OffCampusJob"> | boolean
+  department?: Prisma.StringNullableFilter<"OffCampusJob"> | string | null
+  workMode?: Prisma.StringNullableFilter<"OffCampusJob"> | string | null
+  experience?: Prisma.StringNullableFilter<"OffCampusJob"> | string | null
+  summary?: Prisma.StringNullableFilter<"OffCampusJob"> | string | null
+  highlights?: Prisma.StringNullableListFilter<"OffCampusJob">
+  description?: Prisma.StringNullableFilter<"OffCampusJob"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OffCampusJob"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OffCampusJob"> | Date | string
 }
@@ -274,6 +318,12 @@ export type OffCampusJobOrderByWithRelationInput = {
   portalSource?: Prisma.SortOrder
   applyUrl?: Prisma.SortOrder
   isHot?: Prisma.SortOrder
+  department?: Prisma.SortOrderInput | Prisma.SortOrder
+  workMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  experience?: Prisma.SortOrderInput | Prisma.SortOrder
+  summary?: Prisma.SortOrderInput | Prisma.SortOrder
+  highlights?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -295,6 +345,12 @@ export type OffCampusJobWhereUniqueInput = Prisma.AtLeast<{
   portalSource?: Prisma.StringFilter<"OffCampusJob"> | string
   applyUrl?: Prisma.StringFilter<"OffCampusJob"> | string
   isHot?: Prisma.BoolFilter<"OffCampusJob"> | boolean
+  department?: Prisma.StringNullableFilter<"OffCampusJob"> | string | null
+  workMode?: Prisma.StringNullableFilter<"OffCampusJob"> | string | null
+  experience?: Prisma.StringNullableFilter<"OffCampusJob"> | string | null
+  summary?: Prisma.StringNullableFilter<"OffCampusJob"> | string | null
+  highlights?: Prisma.StringNullableListFilter<"OffCampusJob">
+  description?: Prisma.StringNullableFilter<"OffCampusJob"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OffCampusJob"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OffCampusJob"> | Date | string
 }, "id">
@@ -313,6 +369,12 @@ export type OffCampusJobOrderByWithAggregationInput = {
   portalSource?: Prisma.SortOrder
   applyUrl?: Prisma.SortOrder
   isHot?: Prisma.SortOrder
+  department?: Prisma.SortOrderInput | Prisma.SortOrder
+  workMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  experience?: Prisma.SortOrderInput | Prisma.SortOrder
+  summary?: Prisma.SortOrderInput | Prisma.SortOrder
+  highlights?: Prisma.SortOrder
+  description?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OffCampusJobCountOrderByAggregateInput
@@ -337,6 +399,12 @@ export type OffCampusJobScalarWhereWithAggregatesInput = {
   portalSource?: Prisma.StringWithAggregatesFilter<"OffCampusJob"> | string
   applyUrl?: Prisma.StringWithAggregatesFilter<"OffCampusJob"> | string
   isHot?: Prisma.BoolWithAggregatesFilter<"OffCampusJob"> | boolean
+  department?: Prisma.StringNullableWithAggregatesFilter<"OffCampusJob"> | string | null
+  workMode?: Prisma.StringNullableWithAggregatesFilter<"OffCampusJob"> | string | null
+  experience?: Prisma.StringNullableWithAggregatesFilter<"OffCampusJob"> | string | null
+  summary?: Prisma.StringNullableWithAggregatesFilter<"OffCampusJob"> | string | null
+  highlights?: Prisma.StringNullableListFilter<"OffCampusJob">
+  description?: Prisma.StringNullableWithAggregatesFilter<"OffCampusJob"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OffCampusJob"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"OffCampusJob"> | Date | string
 }
@@ -355,6 +423,12 @@ export type OffCampusJobCreateInput = {
   portalSource: string
   applyUrl: string
   isHot?: boolean
+  department?: string | null
+  workMode?: string | null
+  experience?: string | null
+  summary?: string | null
+  highlights?: Prisma.OffCampusJobCreatehighlightsInput | string[]
+  description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -373,6 +447,12 @@ export type OffCampusJobUncheckedCreateInput = {
   portalSource: string
   applyUrl: string
   isHot?: boolean
+  department?: string | null
+  workMode?: string | null
+  experience?: string | null
+  summary?: string | null
+  highlights?: Prisma.OffCampusJobCreatehighlightsInput | string[]
+  description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -391,6 +471,12 @@ export type OffCampusJobUpdateInput = {
   portalSource?: Prisma.StringFieldUpdateOperationsInput | string
   applyUrl?: Prisma.StringFieldUpdateOperationsInput | string
   isHot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  experience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  highlights?: Prisma.OffCampusJobUpdatehighlightsInput | string[]
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -409,6 +495,12 @@ export type OffCampusJobUncheckedUpdateInput = {
   portalSource?: Prisma.StringFieldUpdateOperationsInput | string
   applyUrl?: Prisma.StringFieldUpdateOperationsInput | string
   isHot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  experience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  highlights?: Prisma.OffCampusJobUpdatehighlightsInput | string[]
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -427,6 +519,12 @@ export type OffCampusJobCreateManyInput = {
   portalSource: string
   applyUrl: string
   isHot?: boolean
+  department?: string | null
+  workMode?: string | null
+  experience?: string | null
+  summary?: string | null
+  highlights?: Prisma.OffCampusJobCreatehighlightsInput | string[]
+  description?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -445,6 +543,12 @@ export type OffCampusJobUpdateManyMutationInput = {
   portalSource?: Prisma.StringFieldUpdateOperationsInput | string
   applyUrl?: Prisma.StringFieldUpdateOperationsInput | string
   isHot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  experience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  highlights?: Prisma.OffCampusJobUpdatehighlightsInput | string[]
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -463,6 +567,12 @@ export type OffCampusJobUncheckedUpdateManyInput = {
   portalSource?: Prisma.StringFieldUpdateOperationsInput | string
   applyUrl?: Prisma.StringFieldUpdateOperationsInput | string
   isHot?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  department?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  experience?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  summary?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  highlights?: Prisma.OffCampusJobUpdatehighlightsInput | string[]
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -481,6 +591,12 @@ export type OffCampusJobCountOrderByAggregateInput = {
   portalSource?: Prisma.SortOrder
   applyUrl?: Prisma.SortOrder
   isHot?: Prisma.SortOrder
+  department?: Prisma.SortOrder
+  workMode?: Prisma.SortOrder
+  experience?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
+  highlights?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -498,6 +614,11 @@ export type OffCampusJobMaxOrderByAggregateInput = {
   portalSource?: Prisma.SortOrder
   applyUrl?: Prisma.SortOrder
   isHot?: Prisma.SortOrder
+  department?: Prisma.SortOrder
+  workMode?: Prisma.SortOrder
+  experience?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -515,6 +636,11 @@ export type OffCampusJobMinOrderByAggregateInput = {
   portalSource?: Prisma.SortOrder
   applyUrl?: Prisma.SortOrder
   isHot?: Prisma.SortOrder
+  department?: Prisma.SortOrder
+  workMode?: Prisma.SortOrder
+  experience?: Prisma.SortOrder
+  summary?: Prisma.SortOrder
+  description?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -523,7 +649,16 @@ export type OffCampusJobCreaterequiredSkillsInput = {
   set: string[]
 }
 
+export type OffCampusJobCreatehighlightsInput = {
+  set: string[]
+}
+
 export type OffCampusJobUpdaterequiredSkillsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type OffCampusJobUpdatehighlightsInput = {
   set?: string[]
   push?: string | string[]
 }
@@ -544,6 +679,12 @@ export type OffCampusJobSelect<ExtArgs extends runtime.Types.Extensions.Internal
   portalSource?: boolean
   applyUrl?: boolean
   isHot?: boolean
+  department?: boolean
+  workMode?: boolean
+  experience?: boolean
+  summary?: boolean
+  highlights?: boolean
+  description?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["offCampusJob"]>
@@ -562,6 +703,12 @@ export type OffCampusJobSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   portalSource?: boolean
   applyUrl?: boolean
   isHot?: boolean
+  department?: boolean
+  workMode?: boolean
+  experience?: boolean
+  summary?: boolean
+  highlights?: boolean
+  description?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["offCampusJob"]>
@@ -580,6 +727,12 @@ export type OffCampusJobSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   portalSource?: boolean
   applyUrl?: boolean
   isHot?: boolean
+  department?: boolean
+  workMode?: boolean
+  experience?: boolean
+  summary?: boolean
+  highlights?: boolean
+  description?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["offCampusJob"]>
@@ -598,11 +751,17 @@ export type OffCampusJobSelectScalar = {
   portalSource?: boolean
   applyUrl?: boolean
   isHot?: boolean
+  department?: boolean
+  workMode?: boolean
+  experience?: boolean
+  summary?: boolean
+  highlights?: boolean
+  description?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OffCampusJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "company" | "logoLetter" | "role" | "type" | "compensation" | "location" | "batchEligible" | "deadline" | "requiredSkills" | "portalSource" | "applyUrl" | "isHot" | "createdAt" | "updatedAt", ExtArgs["result"]["offCampusJob"]>
+export type OffCampusJobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "company" | "logoLetter" | "role" | "type" | "compensation" | "location" | "batchEligible" | "deadline" | "requiredSkills" | "portalSource" | "applyUrl" | "isHot" | "department" | "workMode" | "experience" | "summary" | "highlights" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["offCampusJob"]>
 
 export type $OffCampusJobPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "OffCampusJob"
@@ -621,6 +780,12 @@ export type $OffCampusJobPayload<ExtArgs extends runtime.Types.Extensions.Intern
     portalSource: string
     applyUrl: string
     isHot: boolean
+    department: string | null
+    workMode: string | null
+    experience: string | null
+    summary: string | null
+    highlights: string[]
+    description: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["offCampusJob"]>
@@ -1059,6 +1224,12 @@ export interface OffCampusJobFieldRefs {
   readonly portalSource: Prisma.FieldRef<"OffCampusJob", 'String'>
   readonly applyUrl: Prisma.FieldRef<"OffCampusJob", 'String'>
   readonly isHot: Prisma.FieldRef<"OffCampusJob", 'Boolean'>
+  readonly department: Prisma.FieldRef<"OffCampusJob", 'String'>
+  readonly workMode: Prisma.FieldRef<"OffCampusJob", 'String'>
+  readonly experience: Prisma.FieldRef<"OffCampusJob", 'String'>
+  readonly summary: Prisma.FieldRef<"OffCampusJob", 'String'>
+  readonly highlights: Prisma.FieldRef<"OffCampusJob", 'String[]'>
+  readonly description: Prisma.FieldRef<"OffCampusJob", 'String'>
   readonly createdAt: Prisma.FieldRef<"OffCampusJob", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"OffCampusJob", 'DateTime'>
 }

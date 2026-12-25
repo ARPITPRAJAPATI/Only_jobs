@@ -148,6 +148,13 @@ interface BackendFullStudent {
   projects?: BackendProject[];
   certifications?: BackendCertification[];
   badges?: BackendStudentBadge[];
+  stats?: {
+    githubLastSyncedAt?: string | null;
+    leetcodeLastSyncedAt?: string | null;
+    codeforcesLastSyncedAt?: string | null;
+    [key: string]: unknown;
+  } | null;
+  summary?: Record<string, number>;
 }
 
 function handleFromUrl(url: string | null | undefined, stripPrefix?: string): string | null {
@@ -232,6 +239,11 @@ export function mapBackendStudentToUi(raw: BackendFullStudent): { student: Stude
       projects: projects.length > 0 ? projects : MOCK_STUDENT.projects,
       certifications: certifications.length > 0 ? certifications : MOCK_STUDENT.certifications,
       badges: badges.length > 0 ? badges : MOCK_STUDENT.badges,
+      lastStatsSync:
+        raw.stats?.githubLastSyncedAt ??
+        raw.stats?.leetcodeLastSyncedAt ??
+        raw.stats?.codeforcesLastSyncedAt ??
+        MOCK_STUDENT.lastStatsSync,
     },
   };
 }

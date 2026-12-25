@@ -117,6 +117,7 @@ export const getFullStudentProfile = async (req, res) => {
             },
             include: {
                 studentProfile: true,
+                stats: true,
                 academicRecords: {
                     orderBy: {
                         semester: "asc",
@@ -134,8 +135,41 @@ export const getFullStudentProfile = async (req, res) => {
                     },
                 },
                 badges: {
+                    include: {
+                        badgeCatalog: {
+                            select: {
+                                id: true,
+                                title: true,
+                                description: true,
+                                imageUrl: true,
+                                category: true,
+                            },
+                        },
+                    },
                     orderBy: {
                         awardedAt: "desc",
+                    },
+                },
+                jobApplications: {
+                    include: {
+                        drive: {
+                            select: {
+                                id: true,
+                                company: true,
+                                logoLetter: true,
+                                role: true,
+                                type: true,
+                                category: true,
+                                ctc: true,
+                                ctcLpa: true,
+                                isDreamCompany: true,
+                                location: true,
+                                deadline: true,
+                            },
+                        },
+                    },
+                    orderBy: {
+                        createdAt: "desc",
                     },
                 },
             },
@@ -148,19 +182,50 @@ export const getFullStudentProfile = async (req, res) => {
             });
         }
 
-        // Unverified certificates and pending badge applications are only visible to the student owner and Admin
+        // Strict privacy: unverified certs, pending badges, job applications, and internal sync errors
+        // are visible only to the student owner and ADMIN.
         const isOwner = student.userId === req.user.id;
         const isAdmin = req.user.role === "ADMIN";
 
         if (!isOwner && !isAdmin) {
             student.certifications = student.certifications.filter((c) => c.isVerified);
             student.badges = student.badges.filter((b) => b.status === "APPROVED");
+            delete student.jobApplications;
+            if (student.stats) {
+                const { githubError, leetcodeError, codeforcesError, ...publicStats } = student.stats;
+                student.stats = publicStats;
+            }
         }
+
+        const records = student.academicRecords;
+        const latestRecord = records.length > 0 ? records[records.length - 1] : null;
+        let cumulativeCgpa = 0;
+        if (records.length > 0) {
+            cumulativeCgpa = latestRecord?.cgpa > 0
+                ? latestRecord.cgpa
+                : Number((records.reduce((sum, r) => sum + r.sgpa, 0) / records.length).toFixed(2));
+        }
+
+        const summary = {
+            cumulativeCgpa,
+            verifiedCgpa: student.stats?.cachedCgpa ?? 0,
+            activeBacklogs: latestRecord?.backlogs ?? 0,
+            verifiedSemestersCount: records.filter((r) => r.isVerified).length,
+            totalSemestersCount: records.length,
+            verifiedProjectsCount: student.projects.filter((p) => p.isVerified).length,
+            totalProjectsCount: student.projects.length,
+            approvedBadgesCount: student.badges.filter((b) => b.status === "APPROVED").length,
+            verifiedCertificationsCount: student.certifications.filter((c) => c.isVerified).length,
+            ...(isOwner || isAdmin ? { applicationsCount: student.jobApplications?.length ?? 0 } : {}),
+        };
 
         return res.status(200).json({
             success: true,
             message: "Full student profile fetched successfully",
-            data: student,
+            data: {
+                ...student,
+                summary,
+            },
         });
 
     } catch (error) {

@@ -1,4 +1,6 @@
 import prisma from "../../config/prisma.js";
+import { syncJobAlertEmails } from "../services/email-sync.service.js";
+import { syncAtsJobBoards } from "../services/ats-sync.service.js";
 
 /**
  * =========================================================================
@@ -441,6 +443,12 @@ export async function getOffCampusJobs(req, res) {
             portalSource: job.portalSource,
             applyUrl: job.applyUrl,
             isHot: job.isHot,
+            department: job.department || null,
+            workMode: job.workMode || null,
+            experience: job.experience || null,
+            summary: job.summary || null,
+            highlights: job.highlights || [],
+            description: job.description || null,
         }));
 
         return res.status(200).json({
@@ -897,6 +905,73 @@ export async function createJobDrive(req, res) {
             success: false,
             message: "Failed to create placement drive",
             error: error.message,
+        });
+    }
+}
+
+/**
+ * ============================================================================
+ * 9. POST /api/jobs/sync-emails
+ * Admin trigger: pull unread JobAlerts emails from Gmail -> RawJobPosting -> OffCampusJob
+ * ============================================================================
+ */
+export async function syncJobEmails(req, res) {
+    try {
+        const result = await syncJobAlertEmails();
+        if (!result.ok) {
+            const status =
+                result.reason === "ALERT_GMAIL_NOT_CONFIGURED"
+                    ? 400
+                    : result.reason === "SYNC_ALREADY_RUNNING"
+                      ? 409
+                      : 500;
+            return res.status(status).json({
+                success: false,
+                message: result.message,
+                reason: result.reason,
+                data: result.summary || null,
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: `Email sync complete: ${result.jobsPublished} new job(s) published, ${result.duplicatesSkipped} duplicate(s) skipped.`,
+            data: result,
+        });
+    } catch (error) {
+        console.error("[syncJobEmails Error]:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to sync job alert emails",
+        });
+    }
+}
+
+/**
+ * ============================================================================
+ * 10. POST /api/jobs/sync-ats
+ * Admin trigger: pull India/remote early-career tech jobs from Greenhouse, Lever & Ashby
+ * ============================================================================
+ */
+export async function syncAtsJobs(req, res) {
+    try {
+        const result = await syncAtsJobBoards();
+        if (!result.ok) {
+            return res.status(result.reason === "ATS_SYNC_ALREADY_RUNNING" ? 409 : 500).json({
+                success: false,
+                message: result.message,
+                reason: result.reason,
+            });
+        }
+        return res.status(200).json({
+            success: true,
+            message: `ATS sync complete: ${result.jobsPublished} new job(s) published, ${result.duplicatesSkipped} duplicate(s) skipped.`,
+            data: result,
+        });
+    } catch (error) {
+        console.error("[syncAtsJobs Error]:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Failed to sync ATS job boards",
         });
     }
 }

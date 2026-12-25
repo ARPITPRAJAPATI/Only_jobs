@@ -410,9 +410,17 @@ model OffCampusJob {
     batchEligible  String // e.g. "2025, 2026"
     deadline       DateTime
     requiredSkills String[]  @default([])
-    portalSource   String // e.g. "LinkedIn", "Wellfound"
+    portalSource   String // e.g. "LinkedIn", "Wellfound", "Greenhouse"
     applyUrl       String // External link
     isHot          Boolean   @default(false)
+
+    // Rich details extracted from ATS / Email JD
+    department     String?
+    workMode       String? // "Remote" | "Hybrid" | "In-office"
+    experience     String? // e.g. "Internship", "0–1 yr", "1–2 yrs"
+    summary        String? // Clean 2-3 sentence overview
+    highlights     String[]  @default([]) // Key responsibilities / requirements bullets
+    description    String? // Sanitized plain-text JD preview
 
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt

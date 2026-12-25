@@ -378,6 +378,12 @@ export const OffCampusJobScalarFieldEnum = {
   portalSource: 'portalSource',
   applyUrl: 'applyUrl',
   isHot: 'isHot',
+  department: 'department',
+  workMode: 'workMode',
+  experience: 'experience',
+  summary: 'summary',
+  highlights: 'highlights',
+  description: 'description',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
